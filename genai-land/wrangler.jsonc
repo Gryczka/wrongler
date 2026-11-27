@@ -1,0 +1,7 @@
+{
+  // Static site served by Cloudflare Workers static assets.
+  // Preview: npx wrangler dev   Deploy: npx wrangler deploy
+  "name": "genai-land",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public" }
+}

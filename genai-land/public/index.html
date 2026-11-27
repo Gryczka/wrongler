@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="GenAI.Land is a snow globe village where every landmark teaches one idea behind modern AI and agents.">
+<!--page-->
+<title>GenAI.Land</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one night sky, one big globe on the left that holds the whole village;
+   a field-note card on the right follows whichever landmark is lit. The trail
+   below lists the same eight stops in learning order. Single dark world by choice. */
+:root {
+  color-scheme: dark;
+  --night: #081a30;        /* sky, page ground */
+  --night-2: #0d2542;      /* lower sky, trail section */
+  --dusk: #153559;         /* raised surfaces */
+  --line: rgba(185, 214, 242, .18);
+  --snow: #f3f8ff;         /* headings, primary text */
+  --ice: #bdd6ee;          /* running text */
+  --frost: #86a8cb;        /* captions, quiet labels */
+  --aurora: #6fe0c0;       /* links, focus, the trail */
+  --lamp: #ffc66e;         /* the one warm accent: lit windows, selection */
+  --berry: #e8637f;
+
+  --display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background:
+    radial-gradient(60rem 28rem at 78% -6rem, rgba(111, 224, 192, .13), transparent 70%),
+    radial-gradient(46rem 24rem at 8% 4rem, rgba(140, 130, 255, .12), transparent 70%),
+    linear-gradient(var(--night), var(--night-2) 60rem);
+  background-color: var(--night-2);
+  color: var(--ice);
+  font: 400 1.0625rem/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+body::before { /* far stars */
+  content: ""; position: absolute; inset: 0 0 auto; height: 46rem; pointer-events: none;
+  background-image:
+    radial-gradient(1.5px 1.5px at 6% 12%, #fff, transparent),
+    radial-gradient(1px 1px at 14% 34%, #cfe4ff, transparent),
+    radial-gradient(1.5px 1.5px at 23% 8%, #fff, transparent),
+    radial-gradient(1px 1px at 31% 22%, #cfe4ff, transparent),
+    radial-gradient(1px 1px at 43% 6%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 52% 17%, #cfe4ff, transparent),
+    radial-gradient(1px 1px at 61% 9%, #fff, transparent),
+    radial-gradient(1px 1px at 68% 28%, #cfe4ff, transparent),
+    radial-gradient(1.5px 1.5px at 77% 5%, #fff, transparent),
+    radial-gradient(1px 1px at 85% 19%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 93% 11%, #cfe4ff, transparent),
+    radial-gradient(1px 1px at 97% 38%, #fff, transparent),
+    radial-gradient(1px 1px at 3% 52%, #cfe4ff, transparent),
+    radial-gradient(1px 1px at 48% 41%, #fff, transparent);
+  opacity: .7;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent);
+          mask-image: linear-gradient(#000 40%, transparent);
+}
+.wrap {
+  position: relative;
+  max-width: 74rem; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--aurora); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--aurora); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--display); color: var(--snow); font-weight: 600; margin: 0;
+  font-variation-settings: "SOFT" 100, "WONK" 1; text-wrap: balance; letter-spacing: -.01em; }
+p { margin: 0; }
+.label { font: 500 .75rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--frost); }
+
+/* ---------- top bar ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+.mark { display: inline-flex; align-items: center; gap: .6rem; color: var(--snow); text-decoration: none;
+  font: 600 1.35rem/1 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.mark svg { width: 1.7rem; height: 1.7rem; flex: none; }
+.mark b { font-weight: 600; color: var(--lamp); }
+.top nav { display: flex; gap: 1.25rem; }
+.top nav a { color: var(--ice); text-decoration: none; font-weight: 500; font-size: .95rem; }
+.top nav a:hover { color: var(--snow); text-decoration: underline; text-decoration-color: var(--aurora); }
+
+/* ---------- hero ---------- */
+.hero { display: grid; gap: 1.5rem 3.5rem; padding-block: 1rem 3.5rem;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  grid-template-areas: "globe intro" "globe note"; grid-template-rows: auto 1fr; align-items: start; }
+.intro { grid-area: intro; display: grid; gap: 1rem; padding-top: 1.5rem; }
+.intro h1 { font-size: clamp(2.3rem, 4.4vw, 3.5rem); line-height: 1.04; }
+.intro h1 em { font-style: italic; color: var(--lamp); font-weight: 500; }
+.intro p { max-width: 34rem; font-size: 1.125rem; }
+.globe-col { grid-area: globe; display: grid; gap: 1rem; justify-items: center; min-width: 0; }
+
+.stage { position: relative; width: 100%; max-width: 37.5rem; aspect-ratio: 600 / 680;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.stage.is-dragging { cursor: grabbing; }
+.tilt { position: absolute; inset: 0; transform-origin: 50% 96%; transition: transform .7s cubic-bezier(.2, 1.6, .4, 1); }
+.stage.is-dragging .tilt { transition: none; }
+.tilt.wobble { animation: wobble .9s cubic-bezier(.3, .6, .3, 1); }
+@keyframes wobble { 0% { transform: rotate(0) } 15% { transform: rotate(-6deg) } 35% { transform: rotate(5deg) }
+  55% { transform: rotate(-3.5deg) } 75% { transform: rotate(2deg) } 100% { transform: rotate(0) } }
+.tilt > svg, .tilt > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.tilt > canvas, .tilt > .glass { pointer-events: none; }
+
+.spot { cursor: pointer; outline: none; }
+.spot .ring { opacity: 0; fill: none; stroke: var(--lamp); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+.spot .art { transition: filter .25s; }
+.spot:hover .art { filter: brightness(1.12) drop-shadow(0 0 5px rgba(255, 198, 110, .55)); }
+.spot.is-active .art { filter: drop-shadow(0 0 7px rgba(255, 198, 110, .95)); }
+.spot.is-active .ring { opacity: 1; animation: ring 14s linear infinite; }
+.spot:focus-visible .ring { opacity: 1; stroke: var(--aurora); stroke-dasharray: none; }
+@keyframes ring { to { stroke-dashoffset: -160; } }
+
+.beam { transform-origin: 0 0; animation: sweep 9s ease-in-out infinite; }
+@keyframes sweep { 0%, 100% { transform: rotate(-14deg) } 50% { transform: rotate(30deg) } }
+.smoke circle { animation: puff 5s ease-in-out infinite; }
+.smoke circle:nth-child(2) { animation-delay: -1.6s } .smoke circle:nth-child(3) { animation-delay: -3.2s }
+@keyframes puff { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(3px, -4px) } }
+.flame { transform-origin: 32px -4px; animation: flick 1.1s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scale(1, 1) } to { transform: scale(.85, 1.18) } }
+.aur { animation: aur 11s ease-in-out infinite alternate; }
+.aur.b { animation-duration: 16s; animation-delay: -5s; }
+@keyframes aur { from { opacity: .18; transform: translateY(0) } to { opacity: .5; transform: translateY(-10px) } }
+.tw { animation: tw 3.4s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: .25 } to { opacity: 1 } }
+
+.tag { position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
+  padding: .28rem .65rem; border-radius: 99px; background: var(--lamp); color: #2a1a05;
+  font: 600 .8rem/1.2 var(--body); box-shadow: 0 6px 18px rgba(4, 12, 26, .5); }
+.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; background: inherit;
+  transform: translate(-50%, -55%) rotate(45deg); border-radius: 1px; }
+.tag.hover { background: var(--snow); color: var(--night); }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; }
+.btn { appearance: none; border: 0; cursor: pointer; font: 600 1rem/1 var(--body); border-radius: 99px;
+  padding: .8rem 1.3rem; background: var(--lamp); color: #2a1a05; display: inline-flex; align-items: center; gap: .55rem;
+  box-shadow: 0 0 0 0 rgba(255, 198, 110, .5); transition: transform .15s, box-shadow .25s; }
+.btn:hover { box-shadow: 0 0 0 5px rgba(255, 198, 110, .22); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn svg { width: 1.1rem; height: 1.1rem; }
+.hint { font-size: .9rem; color: var(--frost); }
+
+/* ---------- field note ---------- */
+.note { grid-area: note; display: grid; gap: 1rem; padding: 1.5rem; border-radius: 20px; min-width: 0;
+  background: linear-gradient(160deg, rgba(27, 66, 108, .72), rgba(15, 42, 74, .72));
+  border: 1px solid var(--line); box-shadow: 0 24px 60px -30px rgba(2, 8, 20, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.note-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.pager { display: flex; gap: .4rem; }
+.pager button { appearance: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(8, 26, 48, .45); color: var(--snow); font: 500 1.1rem/1 var(--body);
+  display: grid; place-items: center; transition: border-color .2s, background .2s; }
+.pager button:hover { border-color: var(--aurora); background: rgba(111, 224, 192, .12); }
+.note-head { display: grid; gap: .5rem; }
+.note h2 { font-size: clamp(1.7rem, 2.6vw, 2.15rem); line-height: 1.1; }
+.concept { justify-self: start; font: 500 .8rem/1 var(--mono); letter-spacing: .06em; color: var(--night);
+  background: var(--aurora); padding: .35rem .6rem; border-radius: 6px; }
+.lead { color: var(--snow); font: 500 1.2rem/1.4 var(--display); font-variation-settings: "SOFT" 100; }
+.note .body { max-width: 62ch; }
+.look { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start;
+  padding-top: 1rem; border-top: 1px dashed var(--line); font-size: .98rem; }
+.look .dot { width: .7rem; height: .7rem; margin-top: .45rem; border-radius: 50%; background: var(--lamp);
+  box-shadow: 0 0 0 4px rgba(255, 198, 110, .2), 0 0 14px var(--lamp); }
+.look strong { display: block; margin-bottom: .15rem; }
+.terms { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: 0; list-style: none; }
+.terms li { font: 400 .8rem/1 var(--mono); color: var(--ice); padding: .4rem .6rem; border-radius: 6px;
+  border: 1px solid var(--line); background: rgba(8, 26, 48, .35); }
+
+/* ---------- trail ---------- */
+.drift { display: block; width: 100%; height: clamp(2.5rem, 6vw, 5rem); margin-bottom: -1px; }
+.trail-sec { background: linear-gradient(#11305280, transparent 26rem), var(--night-2); }
+.trail-sec .wrap { padding-block: 2rem 4rem; display: grid; gap: 2rem; }
+.sec-head { display: grid; gap: .5rem; max-width: 40rem; }
+.sec-head h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.12; }
+.trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem 1rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.trail li { position: relative; min-width: 0; }
+.trail li::before { /* the dotted path between stops */
+  content: ""; position: absolute; top: 3.4rem; left: 50%; width: calc(100% + 1rem); height: 0;
+  border-top: 2px dotted rgba(111, 224, 192, .45); }
+.trail li:nth-child(4n)::before, .trail li:last-child::before { display: none; }
+.trail button { position: relative; appearance: none; width: 100%; background: none; border: 0; cursor: pointer; color: inherit;
+  font: inherit; display: grid; justify-items: center; gap: .35rem; text-align: center; padding: 0 .25rem .5rem; border-radius: 14px; }
+.trail .puck { width: 6.8rem; height: 6.8rem; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  background: radial-gradient(circle at 35% 25%, #2b5a8c, #12305a 70%); border: 1px solid var(--line);
+  box-shadow: inset 0 -14px 0 -2px #dbe9f9, inset 0 0 0 4px rgba(255, 255, 255, .05); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.trail .puck svg { width: 78%; height: 78%; overflow: visible; margin-top: .3rem; }
+.trail button:hover .puck { transform: translateY(-3px); border-color: rgba(255, 198, 110, .7); }
+.trail button[aria-current="true"] .puck { border-color: var(--lamp);
+  box-shadow: inset 0 -14px 0 -2px #dbe9f9, 0 0 0 4px rgba(255, 198, 110, .22), 0 0 28px rgba(255, 198, 110, .35); }
+.trail .n { font: 500 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--aurora); margin-top: .35rem; }
+.trail .place { font: 600 1.08rem/1.2 var(--display); color: var(--snow); font-variation-settings: "SOFT" 100, "WONK" 1; }
+.trail .what { font-size: .9rem; color: var(--frost); }
+
+/* ---------- shelf ---------- */
+.shelf-sec .wrap { padding-block: 1rem 4rem; display: grid; gap: 2rem; }
+.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end;
+  padding-bottom: 1.1rem; border-bottom: 10px solid #3b2a22; border-radius: 0 0 6px 6px;
+  box-shadow: 0 16px 24px -14px rgba(2, 8, 20, .9); }
+.mini { display: grid; justify-items: center; gap: .15rem; text-align: center; min-width: 0; }
+.mini .orb { width: min(9.5rem, 100%); aspect-ratio: 1; border-radius: 50%; position: relative; overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background:
+    radial-gradient(circle at 30% 22%, rgba(255, 255, 255, .5), transparent 16%),
+    radial-gradient(1.5px 1.5px at 30% 40%, #fff, transparent), radial-gradient(2px 2px at 62% 30%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 74% 52%, #fff, transparent), radial-gradient(2px 2px at 44% 58%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 20% 62%, #fff, transparent),
+    linear-gradient(transparent 68%, #e6f0fc 68%),
+    radial-gradient(circle at 50% 30%, var(--tint), #0c2444 75%); }
+.mini .orb::after { content: ""; position: absolute; left: 50%; bottom: 30%; width: 0; height: 0; transform: translateX(-50%);
+  border: solid transparent; border-width: 0 1.1rem 2.6rem; border-bottom-color: rgba(8, 26, 48, .6); }
+.mini .foot { width: min(6.4rem, 68%); height: 1.3rem; margin-top: -.45rem; position: relative;
+  background: linear-gradient(#6b4a36, #3b2a22); clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%); }
+.mini h3 { font-size: 1.15rem; margin-top: .7rem; }
+.mini p { font-size: .9rem; color: var(--frost); }
+.mini .label { color: var(--lamp); margin-top: .35rem; }
+
+footer .wrap { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
+  gap: .5rem 1.5rem; justify-content: space-between; font-size: .9rem; color: var(--frost); }
+
+/* ---------- narrow ---------- */
+@media (max-width: 880px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "globe" "note"; gap: 1.5rem; }
+  .intro { padding-top: .5rem; }
+  .trail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .trail li:nth-child(2n)::before { display: none; }
+  .trail .puck { width: 5.8rem; height: 5.8rem; }
+  .trail li::before { top: 2.9rem; }
+}
+@media (max-width: 520px) {
+  .top nav { display: none; }
+  .note { padding: 1.15rem; }
+  .shelf { gap: .5rem; }
+  .mini h3 { font-size: 1rem; }
+  .mini .label { font-size: .62rem; letter-spacing: .06em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<header class="wrap top">
+  <a class="mark" href="#globe" aria-label="GenAI.Land home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13.5" r="11.5" fill="#173b66" stroke="#bdd6ee" stroke-width="1.5"/><path d="M6.4 19.5c3-2.6 6-2.6 9.6-.6s6.6 1.4 9.6-.2A11.5 11.5 0 0 1 6.4 19.5Z" fill="#f3f8ff"/><path d="M16 8.5l4 8h-8z" fill="#6fe0c0"/><circle cx="10.5" cy="9.5" r="1" fill="#fff"/><circle cx="22" cy="12" r=".8" fill="#fff"/><path d="M8 25h16l2 5H6z" fill="#ffc66e"/></svg>
+    <span>GenAI<b>.</b>Land</span>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#globe">The globe</a>
+    <a href="#trail">The trail</a>
+    <a href="#shelf">More globes</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero" id="globe">
+    <div class="intro">
+      <p class="label">A winter village for curious people</p>
+      <h1>A small snowy world for learning <em>how AI works</em></h1>
+      <p>Eight landmarks sit inside the globe. Each one explains one idea behind modern AI and agents. Pick a landmark, or follow the trail from the first stop.</p>
+    </div>
+
+    <div class="globe-col">
+      <div class="stage" id="stage">
+        <div class="tilt" id="tilt">
+          <svg id="scene" viewBox="0 0 600 680" role="group" aria-label="Snow globe village with eight landmarks"></svg>
+          <canvas id="snow" aria-hidden="true"></canvas>
+          <svg class="glass" viewBox="0 0 600 680" aria-hidden="true">
+            <defs>
+              <radialGradient id="vig" cx="50%" cy="46%" r="52%"><stop offset=".72" stop-color="#081a30" stop-opacity="0"/><stop offset="1" stop-color="#081a30" stop-opacity=".55"/></radialGradient>
+              <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#bdd6ee" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+            </defs>
+            <circle cx="300" cy="290" r="259" fill="url(#vig)"/>
+            <circle cx="300" cy="290" r="260" fill="none" stroke="url(#rim)" stroke-width="3"/>
+            <path d="M92 214A224 224 0 0 1 232 78" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".42" filter="url(#soft)"/>
+            <path d="M104 196A214 214 0 0 1 178 116" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+            <ellipse cx="452" cy="418" rx="16" ry="44" transform="rotate(-38 452 418)" fill="#fff" opacity=".1" filter="url(#soft)"/>
+          </svg>
+        </div>
+        <div class="tag" id="tag" aria-hidden="true"></div>
+        <div class="tag hover" id="tagHover" aria-hidden="true" hidden></div>
+      </div>
+      <div class="controls">
+        <button class="btn" id="shake" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>
+          Shake the globe
+        </button>
+        <span class="hint">or drag it side to side</span>
+      </div>
+    </div>
+
+    <article class="note" aria-live="polite">
+      <div class="note-top">
+        <span class="label" id="nCount">Stop 1 of 8</span>
+        <div class="pager">
+          <button type="button" id="prev" aria-label="Previous stop">&larr;</button>
+          <button type="button" id="next" aria-label="Next stop">&rarr;</button>
+        </div>
+      </div>
+      <div class="note-head">
+        <h2 id="nPlace"></h2>
+        <span class="concept" id="nConcept"></span>
+      </div>
+      <p class="lead" id="nLead"></p>
+      <p class="body" id="nBody"></p>
+      <div class="look"><span class="dot" aria-hidden="true"></span><p><strong class="label">In the globe</strong><span id="nLook"></span></p></div>
+      <ul class="terms" id="nTerms" aria-label="Terms to know"></ul>
+    </article>
+  </section>
+
+  <svg class="drift" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V46c120-30 260-34 400-12s250 30 400 4 280-30 400-6v48Z" fill="#11305280"/><path d="M0 80V60c160-22 300-18 460-2s300 14 440-6 220-12 300 2v26Z" fill="#0d2542"/></svg>
+
+  <section class="trail-sec" id="trail">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">The trail</p>
+        <h2>Eight stops, each one easier because of the last</h2>
+        <p>Start at the workshop where text becomes tokens and end at basecamp where agents set out on their own.</p>
+      </div>
+      <ol class="trail" id="trailList"></ol>
+    </div>
+  </section>
+
+  <section class="shelf-sec" id="shelf">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="label">On the shelf</p>
+        <h2>More globes are being built</h2>
+      </div>
+      <div class="shelf">
+        <div class="mini" style="--tint:#2f8f86"><div class="orb"></div><div class="foot"></div><h3>Evals Observatory</h3><p>How to tell if it works</p><p class="label">Being built</p></div>
+        <div class="mini" style="--tint:#7a5bc4"><div class="orb"></div><div class="foot"></div><h3>Guardrail Lodge</h3><p>Keeping agents safe</p><p class="label">Being built</p></div>
+        <div class="mini" style="--tint:#b5567a"><div class="orb"></div><div class="foot"></div><h3>Multi-agent Harbor</h3><p>Many agents, one job</p><p class="label">Being built</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>GenAI.Land</span><span>Made for learning AI and agents, one landmark at a time.</span></div></footer>
+
+<script>
+(() => {
+  const SNOW = '#f4f9ff', SH = '#cfe0f5', W = '#ffd27a';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- content: swap freely, the visuals read from here ---------- */
+  const STOPS = [
+    { id: 'tokens', place: 'Token Workshop', concept: 'Tokens', x: 168, y: 432, s: .95, h: 62, hit: [-34, -62, 90, 68], layer: 'mid',
+      lead: 'Text gets chopped into small pieces before a model reads it.',
+      body: 'A language model never sees whole sentences. A tokenizer splits text into tokens: short chunks such as a word, part of a word, or a punctuation mark. The model reads and writes one token at a time, and limits and prices are counted in tokens.',
+      look: 'The blocks stacked outside the workshop are one sentence, cut up and ready to go.',
+      terms: ['tokenizer', 'subword', 'vocabulary'] },
+    { id: 'embeddings', place: 'Embedding Pond', concept: 'Embeddings', x: 232, y: 506, s: 1, h: 24, hit: [-50, -24, 100, 32], layer: 'front',
+      lead: 'Meaning becomes a position on a map.',
+      body: 'An embedding turns a word, sentence or document into a long list of numbers. Things with similar meaning land near each other, so "sled" sits closer to "toboggan" than to "tax form". Search and retrieval both work by measuring that distance.',
+      look: 'The lights under the ice gather in clusters. Each cluster is a group of related ideas.',
+      terms: ['vector', 'similarity', 'vector space'] },
+    { id: 'attention', place: 'Attention Lighthouse', concept: 'Attention', x: 118, y: 356, s: 1, h: 96, hit: [-28, -96, 56, 102], layer: 'back',
+      lead: 'The model decides which earlier words matter right now.',
+      body: 'For every token it writes, a transformer looks back over the text so far and weighs each piece by relevance. That is how "it" gets linked to the right noun three sentences earlier. Many of these sweeps run side by side, layer after layer.',
+      look: 'The beam sweeps the village and rests longest on what matters for the next word.',
+      terms: ['transformer', 'self-attention', 'attention heads'] },
+    { id: 'context', place: 'Context Window Cabin', concept: 'Context window', x: 308, y: 440, s: 1, h: 62, hit: [-40, -60, 80, 66], layer: 'mid',
+      lead: 'A model can only work with what fits in view.',
+      body: 'The context window is everything the model can see at once: instructions, the conversation so far, documents, and tool results. It is measured in tokens and it has a ceiling. Anything outside it does not exist for the model on that turn, so choosing what goes in is a core skill.',
+      look: 'One big window lights the cabin. Whatever you can see through it is all the model has.',
+      terms: ['context length', 'context engineering', 'truncation'] },
+    { id: 'prompts', place: 'Prompt Post Office', concept: 'Prompts', x: 384, y: 506, s: .9, h: 50, hit: [-30, -48, 80, 54], layer: 'front',
+      lead: 'Clear letters get better replies.',
+      body: 'A prompt is the message you send to a model: the task, the background it needs, examples, and the shape of the answer you want. A system prompt sets the standing role and rules. Models follow specific, well explained requests far better than vague ones.',
+      look: 'The flag on the mailbox is up. A letter is on its way.',
+      terms: ['system prompt', 'few-shot examples', 'instructions'] },
+    { id: 'tools', place: 'Tool Shed', concept: 'Tools', x: 442, y: 438, s: .92, h: 42, hit: [-32, -42, 64, 48], layer: 'mid',
+      lead: 'Tools let a model do things as well as say things.',
+      body: 'On its own a model can only produce text. Give it tools, each described by a name and the inputs it takes, and it can ask to run a search, query a database, or call an API. Your code runs the tool and hands the result back for the model to read.',
+      look: 'Every tool hangs on its own peg, so the model knows what it can reach for.',
+      terms: ['function calling', 'tool use', 'MCP'] },
+    { id: 'retrieval', place: 'Retrieval Library', concept: 'Retrieval (RAG)', x: 286, y: 350, s: .8, h: 56, hit: [-40, -54, 80, 60], layer: 'back',
+      lead: 'Look it up before answering.',
+      body: 'A model knows what it was trained on, plus whatever is in its context window. Retrieval-augmented generation first finds the relevant passages in your own documents, usually with embeddings, and places them in the prompt. The answer can then point to sources the model never memorized.',
+      look: 'The library keeps every book. Only the pages that match the question are carried over to the cabin window.',
+      terms: ['RAG', 'chunking', 'vector search'] },
+    { id: 'agents', place: 'Agent Basecamp', concept: 'Agents', x: 452, y: 356, s: .9, h: 54, hit: [-46, -52, 92, 62], layer: 'back',
+      lead: 'A model that works in a loop until the job is done.',
+      body: 'An agent is a model given a goal, a set of tools, and room to take several steps. It plans, acts with a tool, reads the result, and decides what to do next, repeating until it is finished or needs a person. A good agent depends on every earlier stop on the trail.',
+      look: 'The tracks around the camp form a loop: head out, come back, check the map, head out again.',
+      terms: ['agent loop', 'planning', 'multi-agent'] },
+  ];
+  const byId = Object.fromEntries(STOPS.map(s => [s.id, s]));
+
+  /* ---------- landmark drawings, local coords with the doorstep at 0,0 ---------- */
+  const ART = {
+    tokens: `
+      <g class="smoke" fill="#fff"><circle cx="15" cy="-66" r="3.5" opacity=".38"/><circle cx="19" cy="-75" r="4.5" opacity=".24"/><circle cx="16" cy="-86" r="5.5" opacity=".13"/></g>
+      <rect x="10" y="-56" width="9" height="20" fill="#6f392e"/><rect x="8" y="-59" width="13" height="4" rx="2" fill="${SNOW}"/>
+      <rect x="-26" y="-28" width="52" height="28" fill="#8f4e3d"/><rect x="-26" y="-28" width="52" height="5" fill="#6f392e"/>
+      <path d="M-33-27 0-52l33 25Z" fill="${SNOW}"/><path d="M-33-27 0-52v7l-25 18Z" fill="${SH}" opacity=".7"/>
+      <rect x="-6" y="-17" width="12" height="17" rx="1" fill="#4a2a22"/>
+      <rect x="-21" y="-19" width="10" height="9" fill="${W}"/><rect x="11" y="-19" width="10" height="9" fill="${W}"/>
+      <rect x="30" y="-8" width="7" height="7" rx="1" fill="#6fe0c0"/><rect x="38" y="-8" width="7" height="7" rx="1" fill="#ffc66e"/>
+      <rect x="46" y="-8" width="7" height="7" rx="1" fill="#e8637f"/><rect x="34" y="-16" width="7" height="7" rx="1" fill="#9cc7f0"/><rect x="42" y="-16" width="7" height="7" rx="1" fill="#f4f9ff"/>`,
+    embeddings: `
+      <ellipse cx="0" cy="-7" rx="48" ry="13" fill="${SH}"/><ellipse cx="0" cy="-7" rx="44" ry="10.5" fill="url(#iceG)"/>
+      <path d="M-27-4-17-5-24-10-17-13M-17-5-24-10" stroke="#6fe0c0" stroke-width=".8" fill="none" opacity=".7"/>
+      <path d="M13-11 22-6 27-11 13-11M22-6 14-3" stroke="#ffc66e" stroke-width=".8" fill="none" opacity=".7"/>
+      <g fill="#6fe0c0"><circle cx="-27" cy="-4" r="2"/><circle cx="-17" cy="-5" r="2.3"/><circle cx="-24" cy="-10" r="1.8"/><circle cx="-17" cy="-13" r="1.6"/></g>
+      <g fill="#ffc66e"><circle cx="13" cy="-11" r="1.8"/><circle cx="22" cy="-6" r="2.3"/><circle cx="27" cy="-11" r="1.8"/><circle cx="14" cy="-3" r="1.7"/></g>
+      <circle cx="-1" cy="-3" r="1.8" fill="#e8637f"/>`,
+    attention: `
+      <g transform="translate(0 -77)"><g class="beam"><path d="M0 0 190-38V44Z" fill="url(#beamG)"/></g></g>
+      <path d="M-11 0-7-68H7l4 68Z" fill="${SNOW}"/><path d="M2 0 1.5-68H7l4 68Z" fill="${SH}" opacity=".8"/>
+      <path d="M-9.8-20-8.7-38H8.7l1.1 18Z" fill="#e8637f"/><path d="M-7.9-52-7.1-66H7.1l.8 14Z" fill="#e8637f"/>
+      <rect x="-10.5" y="-71.5" width="21" height="3.5" rx="1" fill="#33506f"/>
+      <rect x="-6.5" y="-83" width="13" height="12" fill="${W}"/><path d="M0-83v12" stroke="#b9772a" stroke-width="1"/>
+      <path d="M-9.5-83 0-94l9.5 11Z" fill="#33506f"/><path d="M-5-88 0-94l5 6q-5-2-10 0Z" fill="${SNOW}"/>
+      <path d="M-3 0v-7a3 3 0 0 1 6 0v7Z" fill="#33506f"/>`,
+    context: `
+      <ellipse cx="0" cy="-17" rx="46" ry="26" fill="url(#lampG)"/>
+      <rect x="-32" y="-32" width="64" height="32" fill="#6b4a36"/><path d="M-32-24h64M-32-16h64M-32-8h64" stroke="#553a2a" stroke-width="1"/>
+      <path d="M-39-31 0-58l39 27Z" fill="${SNOW}"/><path d="M-39-31 0-58v7l-30 20Z" fill="${SH}" opacity=".7"/>
+      <rect x="-23" y="-28" width="46" height="23" rx="2" fill="#3a2619"/><rect x="-20.5" y="-25.5" width="41" height="18" fill="${W}"/>
+      <path d="M-16-21H5M-16-16.5h27M-16-12H-1" stroke="#b9772a" stroke-width="1.7" stroke-linecap="round"/>
+      <rect x="-25" y="-6" width="50" height="2.5" rx="1" fill="${SNOW}"/>`,
+    prompts: `
+      <rect x="-22" y="-26" width="44" height="26" fill="#2f7f86"/><rect x="-22" y="-26" width="44" height="4" fill="#1d5560"/>
+      <path d="M-28-25 0-46l28 21Z" fill="${SNOW}"/><path d="M-28-25 0-46v6l-21 15Z" fill="${SH}" opacity=".7"/>
+      <rect x="-17" y="-17" width="11" height="17" rx="1" fill="#1d5560"/><circle cx="-8.5" cy="-8" r="1" fill="${W}"/>
+      <rect x="-1" y="-19" width="18" height="12" rx="1" fill="#fdf6e3"/><path d="M-1-19l9 7 9-7" fill="none" stroke="#c9a24d" stroke-width="1.2"/>
+      <rect x="33.5" y="-16" width="3" height="16" fill="#553a2a"/><path d="M27-15v-7a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7Z" fill="#e8637f"/>
+      <path d="M28-24a4 4 0 0 1 3-2h8a4 4 0 0 1 3 2q-7-2-14 0Z" fill="${SNOW}"/><path d="M43-21v-10h6v4h-6" fill="#ffc66e" stroke="#ffc66e" stroke-width="1" stroke-linejoin="round"/>`,
+    tools: `
+      <path d="M-24 0v-30l48 8V0Z" fill="#4c6a8f"/><path d="M-30-31 29-21v-5.5L-30-37Z" fill="${SNOW}"/>
+      <rect x="-17" y="-21" width="26" height="21" fill="${W}"/>
+      <g stroke="#3a2619" stroke-linecap="round" fill="none"><path d="M-11-15v10" stroke-width="2.2"/><circle cx="-11" cy="-16" r="2.4" stroke-width="1.6"/>
+      <path d="M-3.5-14v9" stroke-width="2"/><path d="M4-17l-1 12" stroke-width="2"/></g>
+      <rect x="-7.5" y="-18" width="8" height="3.4" rx="1" fill="#3a2619"/><path d="M1.5-17.5h5l-1 5Z" fill="#3a2619"/>
+      <path d="M14 0l6-20M19.5 0l6-20M15.5-5h5.5M17-10h5.5M18.5-15h5.5" stroke="#d9b98a" stroke-width="1.4" stroke-linecap="round" fill="none"/>`,
+    retrieval: `
+      <rect x="-34" y="-30" width="68" height="30" fill="#93a3c2"/><rect x="-38" y="-4" width="76" height="4" fill="#dfe7f5"/>
+      <path d="M-39-30 0-53l39 23Z" fill="${SNOW}"/><path d="M-27-31 0-46l27 15Z" fill="#7f90b1"/><rect x="-36" y="-32.5" width="72" height="3.5" fill="#dfe7f5"/>
+      <g fill="#eef3fb"><rect x="-30" y="-29" width="5.5" height="25"/><rect x="-18" y="-29" width="5.5" height="25"/><rect x="12.5" y="-29" width="5.5" height="25"/><rect x="24.5" y="-29" width="5.5" height="25"/></g>
+      <path d="M-7-4v-14a7 7 0 0 1 14 0v14Z" fill="${W}"/><path d="M0-25v21" stroke="#b9772a" stroke-width="1"/>`,
+    agents: `
+      <ellipse cx="2" cy="-3" rx="44" ry="9.5" fill="none" stroke="#7fa3cf" stroke-width="1.8" stroke-dasharray="1 5.5" stroke-linecap="round"/>
+      <path d="M-2-34v-17" stroke="#d9b98a" stroke-width="1.5"/><path d="M-2-51l16 4.500-16 4.500Z" fill="#6fe0c0"/>
+      <path d="M-24 0-2-34 20 0Z" fill="#e7994a"/><path d="M-2-34 20 0H8Z" fill="#c2752c"/><path d="M-9 0l7-17 6 17Z" fill="${W}"/>
+      <path d="M-7.500-25.500-2-34l5.500 8.500q-5.500-2.500-11 0Z" fill="${SNOW}"/>
+      <ellipse cx="32" cy="-4" rx="10" ry="8" fill="url(#lampG)"/><path d="M26.500-1.500h11" stroke="#553a2a" stroke-width="2.6" stroke-linecap="round"/>
+      <path class="flame" d="M32-3q-5.500-6 0-13q5.500 7 0 13Z" fill="#ffb24d"/>`,
+  };
+
+  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.500" y="-4" width="3" height="5" fill="#3a2619"/>
+    <path d="M-11-3 0-22l11 19Z" fill="#1d5a50"/><path d="M-8.500-14 0-31l8.500 17Z" fill="#23695c"/><path d="M-6-24 0-38l6 14Z" fill="#2a7868"/>
+    <path d="M-4.200-28.200 0-38l4.200 9.800q-4.200-2.600-8.400 0Z" fill="${SNOW}"/><path d="M-8.500-14l3.500-7q2 4 6 3.500" fill="none" stroke="${SNOW}" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g>`;
+
+  const spot = s => `<g class="spot" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.place}: ${s.concept}" transform="translate(${s.x} ${s.y}) scale(${s.s})">
+    <ellipse cx="${s.hit[0] + s.hit[2] / 2}" cy="2" rx="${s.hit[2] / 2 + 4}" ry="8" fill="url(#mound-${s.layer})"/>
+    <g class="art">${ART[s.id]}</g>
+    <ellipse class="ring" cx="${s.hit[0] + s.hit[2] / 2}" cy="3" rx="${s.hit[2] / 2 + 2}" ry="8"/>
+    <rect x="${s.hit[0]}" y="${s.hit[1]}" width="${s.hit[2]}" height="${s.hit[3]}" fill="transparent"/></g>`;
+  const layer = name => STOPS.filter(s => s.layer === name).map(spot).join('');
+
+  // deterministic sprinkle so the sky is the same on every visit
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let stars = '';
+  for (let i = 0; i < 46; i++) {
+    const x = 60 + rnd() * 480, y = 40 + rnd() * 230;
+    if ((x - 300) ** 2 + (y - 290) ** 2 > 245 ** 2) continue;
+    stars += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5 + rnd() * 1.1).toFixed(2)}" fill="#fff" opacity="${(.4 + rnd() * .6).toFixed(2)}"${i % 4 === 0 ? ` class="tw" style="animation-delay:-${(rnd() * 3).toFixed(1)}s"` : ''}/>`;
+  }
+
+  document.getElementById('scene').innerHTML = `
+    <defs>
+      <clipPath id="orb"><circle cx="300" cy="290" r="259"/></clipPath>
+      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1c3c"/><stop offset=".55" stop-color="#1c4274"/><stop offset=".8" stop-color="#3f6a98"/></linearGradient>
+      <radialGradient id="moonG"><stop offset="0" stop-color="#fff6d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+      <radialGradient id="lampG"><stop offset="0" stop-color="#ffc66e" stop-opacity=".5"/><stop offset="1" stop-color="#ffc66e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="beamG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="190" y2="0"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></linearGradient>
+      <linearGradient id="iceG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b76ad"/><stop offset="1" stop-color="#173b66"/></linearGradient>
+      <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3cdea"/><stop offset="1" stop-color="#8fb0d6"/></linearGradient>
+      <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3e4f7"/><stop offset="1" stop-color="#a9c5e6"/></linearGradient>
+      <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f7ff"/><stop offset="1" stop-color="#c9dcf2"/></linearGradient>
+      <radialGradient id="mound-back"><stop offset=".5" stop-color="#b9d2ed"/><stop offset="1" stop-color="#b3cdea" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mound-mid"><stop offset=".5" stop-color="#d9e8f9"/><stop offset="1" stop-color="#d3e4f7" stop-opacity="0"/></radialGradient>
+      <radialGradient id="mound-front"><stop offset=".5" stop-color="#f4f9ff"/><stop offset="1" stop-color="#f1f7ff" stop-opacity="0"/></radialGradient>
+      <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2a22"/><stop offset=".3" stop-color="#7a5540"/><stop offset=".6" stop-color="#5a3d2e"/><stop offset="1" stop-color="#2c1f19"/></linearGradient>
+      <linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#d9a24d"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
+      <filter id="blur14" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="14"/></filter>
+      <filter id="blur8" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
+    </defs>
+    <ellipse cx="300" cy="662" rx="230" ry="14" fill="#020812" opacity=".6" filter="url(#blur8)"/>
+    <g clip-path="url(#orb)">
+      <rect x="40" y="30" width="520" height="520" fill="url(#skyG)"/>
+      <path class="aur" d="M30 190Q170 80 300 150T580 100" fill="none" stroke="#6fe0c0" stroke-width="30" stroke-linecap="round" filter="url(#blur14)"/>
+      <path class="aur b" d="M40 140Q200 200 330 110T580 170" fill="none" stroke="#9a8cff" stroke-width="22" stroke-linecap="round" filter="url(#blur14)"/>
+      ${stars}
+      <circle cx="432" cy="118" r="52" fill="url(#moonG)"/><circle cx="432" cy="118" r="19" fill="#fff6d6"/><circle cx="426" cy="112" r="4" fill="#efe2b4"/><circle cx="438" cy="124" r="2.500" fill="#efe2b4"/>
+      <path d="M30 360l92-112 48 52 66-86 64 84 52-44 68 76 60-60 90 90Z" fill="#1f426f"/>
+      <g fill="#dbe9f9"><path d="M222 231l14-17 13 17-7-4-6 7-6-8Z"/><path d="M108 265l14-17 14 15-9-3-5 7-6-7Z"/><path d="M340 267l12-11 11 12-8-2-4 6-5-7Z"/><path d="M468 282l12-12 12 12-8-3-5 7-5-7Z"/></g>
+      <path d="M30 372Q110 338 200 356T370 352 580 356V560H30Z" fill="url(#hillBack)"/>
+      ${pine(196, 356, .8)}${pine(214, 362, .6)}${pine(368, 352, .75)}${pine(528, 366, .8)}${pine(60, 372, .7)}
+      ${layer('back')}
+      <path d="M30 452Q140 414 250 438T440 436 580 428V560H30Z" fill="url(#hillMid)"/>
+      ${pine(92, 438, 1)}${pine(244, 442, .85)}${pine(376, 446, .9)}${pine(516, 440, 1.050)}${pine(540, 448, .7)}
+      ${layer('mid')}
+      <path d="M30 512Q170 480 300 498T580 490V560H30Z" fill="url(#hillFront)"/>
+      ${pine(150, 506, 1.100)}${pine(316, 512, .9)}${pine(452, 504, 1.150)}
+      ${layer('front')}
+    </g>
+    <path d="M146 556h308l38 92q-192 26-384 0Z" fill="url(#woodG)"/>
+    <ellipse cx="300" cy="556" rx="154" ry="15" fill="#2c1f19"/><ellipse cx="300" cy="553" rx="150" ry="12" fill="#4a3328"/>
+    <path d="M119 622q181 24 362 0" fill="none" stroke="#d9a24d" stroke-width="2" opacity=".7"/>
+    <rect x="218" y="582" width="164" height="30" rx="5" fill="url(#brassG)"/>
+    <text x="300" y="602.500" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="15" letter-spacing="3.500" fill="#3b2a22">GENAI.LAND</text>`;
+
+  /* ---------- selection ---------- */
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), tag = $('tag'), tagHover = $('tagHover'), trailList = $('trailList');
+  let current = 0;
+
+  STOPS.forEach((s, i) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button type="button" data-id="${s.id}"><span class="puck"><svg viewBox="-54 -98 108 106" aria-hidden="true">${ART[s.id]}</svg></span>
+      <span class="n">STOP ${i + 1}</span><span class="place"></span><span class="what"></span></button>`;
+    li.querySelector('.place').textContent = s.place;
+    li.querySelector('.what').textContent = s.concept;
+    trailList.appendChild(li);
+  });
+
+  const place = (el, s) => { el.style.left = (s.x / 600 * 100) + '%'; el.style.top = ((s.y - s.h * s.s - 8) / 680 * 100) + '%'; el.textContent = s.place; };
+
+  function select(i, opts = {}) {
+    current = (i + STOPS.length) % STOPS.length;
+    const s = STOPS[current];
+    $('nCount').textContent = `Stop ${current + 1} of ${STOPS.length}`;
+    $('nPlace').textContent = s.place; $('nConcept').textContent = s.concept;
+    $('nLead').textContent = s.lead; $('nBody').textContent = s.body; $('nLook').textContent = s.look;
+    $('nTerms').replaceChildren(...s.terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
+    document.querySelectorAll('.spot').forEach(g => g.classList.toggle('is-active', g.dataset.id === s.id));
+    trailList.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.id === s.id));
+    place(tag, s);
+    if (opts.hash) { try { history.replaceState(null, '', '#' + s.id); } catch (e) {} }
+    if (opts.scroll) $('globe').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  const indexOf = id => STOPS.findIndex(s => s.id === id);
+
+  let dragged = false;
+  document.querySelectorAll('.spot').forEach(g => {
+    const go = () => { if (!dragged) select(indexOf(g.dataset.id), { hash: true }); };
+    g.addEventListener('click', go);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+    const show = () => { const s = byId[g.dataset.id]; if (STOPS[current] === s) return; place(tagHover, s); tagHover.hidden = false; };
+    const hide = () => { tagHover.hidden = true; };
+    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
+    g.addEventListener('pointerleave', hide); g.addEventListener('focus', show); g.addEventListener('blur', hide);
+  });
+  trailList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(indexOf(b.dataset.id), { hash: true, scroll: true }); });
+  $('prev').addEventListener('click', () => select(current - 1, { hash: true }));
+  $('next').addEventListener('click', () => select(current + 1, { hash: true }));
+  const fromHash = () => { const i = indexOf(location.hash.slice(1)); if (i >= 0) select(i); return i >= 0; };
+  addEventListener('hashchange', fromHash);
+  if (!fromHash()) select(0);
+
+  /* ---------- snow ---------- */
+  const cv = $('snow'), ctx = cv.getContext('2d'), tilt = $('tilt');
+  const CX = 300, CY = 290, R = 254, N = 230;
+  let scale = 1, flakes = [];
+  const spawn = (p, anywhere) => {
+    const dx = (Math.random() * 2 - 1) * R * .97, half = Math.sqrt(R * R - dx * dx);
+    p.x = CX + dx; p.y = anywhere ? CY - half + Math.random() * half * 2 : CY - half + 2;
+    p.r = .7 + Math.random() * Math.random() * 2.6; p.fall = .28 + p.r * .2; p.vx = 0; p.vy = p.fall;
+    p.ph = Math.random() * 6.28; p.floor = 505 + Math.random() * 40; return p;
+  };
+  for (let i = 0; i < N; i++) flakes.push(spawn({}, true));
+
+  function resize() {
+    const w = stage.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(w * 680 / 600 * dpr); scale = cv.width / 600; draw();
+  }
+  function draw() {
+    ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, 600, 680); ctx.fillStyle = '#fff';
+    for (const p of flakes) { ctx.globalAlpha = Math.min(1, .45 + p.r * .2); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
+  }
+  function step(k) {
+    for (const p of flakes) {
+      p.ph += .02 * k;
+      p.vx = p.vx * .97 + Math.sin(p.ph) * .006; p.vy = p.vy * .97 + p.fall * .03;
+      p.x += p.vx * k; p.y += p.vy * k;
+      const dx = p.x - CX, dy = p.y - CY, d2 = dx * dx + dy * dy, sp = Math.hypot(p.vx, p.vy);
+      if (d2 > R * R) {
+        if (sp > 1.4 || dy < 0) { // bounce off the glass
+          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, dot = p.vx * nx + p.vy * ny;
+          if (dot > 0) { p.vx -= 1.7 * dot * nx; p.vy -= 1.7 * dot * ny; }
+          p.x = CX + nx * (R - 1); p.y = CY + ny * (R - 1);
+        } else spawn(p);
+      } else if (sp < 1.4 && p.y > p.floor) spawn(p);
+    }
+  }
+  function shake(power, dir = 0) {
+    const spin = Math.random() < .5 ? -1 : 1;
+    for (const p of flakes) {
+      const dx = (p.x - CX) / R, dy = (p.y - CY) / R, m = power * (.4 + Math.random() * .9);
+      p.vx += (Math.random() - .5) * m + dir * m * .6 - dy * m * .7 * spin;
+      p.vy += -Math.random() * m * .7 + dx * m * .7 * spin;
+    }
+    if (reduce) { flakes.forEach(p => spawn(p, true)); draw(); }
+  }
+
+  let last = 0, running = false, visible = true;
+  function frame(t) {
+    if (!running) return;
+    const k = Math.min(2.5, (t - last) / 16.7 || 1); last = t;
+    step(k); draw(); requestAnimationFrame(frame);
+  }
+  const sync = () => {
+    const want = !reduce && visible && !document.hidden;
+    if (want && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+    else if (!want) running = false;
+  };
+  new ResizeObserver(resize).observe(stage);
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(stage);
+  document.addEventListener('visibilitychange', sync);
+  resize(); sync();
+
+  $('shake').addEventListener('click', () => {
+    shake(17);
+    if (!reduce) { tilt.classList.remove('wobble'); void tilt.offsetWidth; tilt.classList.add('wobble'); }
+  });
+  tilt.addEventListener('animationend', () => tilt.classList.remove('wobble'));
+
+  // drag side to side to shake
+  let px = null, startX = 0, lean = 0;
+  stage.addEventListener('pointerdown', e => { px = startX = e.clientX; dragged = false; });
+  addEventListener('pointermove', e => {
+    if (px === null) return;
+    const dx = (e.clientX - px) * 600 / stage.clientWidth; px = e.clientX;
+    if (Math.abs(e.clientX - startX) > 6 && !dragged) { dragged = true; stage.classList.add('is-dragging'); }
+    if (!dragged) return;
+    lean = Math.max(-8, Math.min(8, lean * .9 + dx * .12));
+    if (!reduce) tilt.style.transform = `rotate(${lean.toFixed(2)}deg)`;
+    const a = Math.min(Math.abs(dx), 40);
+    if (a > 1.5) shake(a * .16, Math.sign(dx));
+  });
+  const release = () => {
+    if (px === null) return; px = null; lean = 0; tilt.style.transform = ''; stage.classList.remove('is-dragging');
+    setTimeout(() => { dragged = false; }, 0);
+  };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+})();
+</script>
+</body>
+</html>
