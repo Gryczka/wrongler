@@ -7,20 +7,20 @@
 <!--page-->
 <title>GenAI.Land</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..700,0..100,0..1&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..800,0..100,0..1&family=Figtree:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: one night sky, one big globe on the left that holds the whole village;
-   a field-note card on the right follows whichever landmark is lit. The trail
-   below lists the same eight stops in learning order. Single dark world by choice. */
+/* Layout: the page opens on a lone snow globe. Shaking it dives through the glass
+   into a full-screen village built from parallax layers, sharp in the middle band
+   and blurred near and far (tilt-shift). The trail of stops follows below.
+   Single dark world by choice. */
 :root {
   color-scheme: dark;
   --night: #081a30;        /* sky, page ground */
-  --night-2: #0d2542;      /* lower sky, trail section */
-  --dusk: #153559;         /* raised surfaces */
+  --night-2: #0d2542;      /* trail section */
   --line: rgba(185, 214, 242, .18);
   --snow: #f3f8ff;         /* headings, primary text */
   --ice: #bdd6ee;          /* running text */
-  --frost: #86a8cb;        /* captions, quiet labels */
+  --frost: #86a8cb;        /* captions */
   --aurora: #6fe0c0;       /* links, focus, the trail */
   --lamp: #ffc66e;         /* the one warm accent: lit windows, selection */
   --berry: #e8637f;
@@ -30,140 +30,140 @@
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background:
-    radial-gradient(60rem 28rem at 78% -6rem, rgba(111, 224, 192, .13), transparent 70%),
-    radial-gradient(46rem 24rem at 8% 4rem, rgba(140, 130, 255, .12), transparent 70%),
-    linear-gradient(var(--night), var(--night-2) 60rem);
-  background-color: var(--night-2);
-  color: var(--ice);
-  font: 400 1.0625rem/1.6 var(--body);
-  -webkit-font-smoothing: antialiased;
-}
-body::before { /* far stars */
-  content: ""; position: absolute; inset: 0 0 auto; height: 46rem; pointer-events: none;
-  background-image:
-    radial-gradient(1.5px 1.5px at 6% 12%, #fff, transparent),
-    radial-gradient(1px 1px at 14% 34%, #cfe4ff, transparent),
-    radial-gradient(1.5px 1.5px at 23% 8%, #fff, transparent),
-    radial-gradient(1px 1px at 31% 22%, #cfe4ff, transparent),
-    radial-gradient(1px 1px at 43% 6%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 52% 17%, #cfe4ff, transparent),
-    radial-gradient(1px 1px at 61% 9%, #fff, transparent),
-    radial-gradient(1px 1px at 68% 28%, #cfe4ff, transparent),
-    radial-gradient(1.5px 1.5px at 77% 5%, #fff, transparent),
-    radial-gradient(1px 1px at 85% 19%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 93% 11%, #cfe4ff, transparent),
-    radial-gradient(1px 1px at 97% 38%, #fff, transparent),
-    radial-gradient(1px 1px at 3% 52%, #cfe4ff, transparent),
-    radial-gradient(1px 1px at 48% 41%, #fff, transparent);
-  opacity: .7;
-  -webkit-mask-image: linear-gradient(#000 40%, transparent);
-          mask-image: linear-gradient(#000 40%, transparent);
-}
-.wrap {
-  position: relative;
-  max-width: 74rem; margin-inline: auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
+html.locked, html.locked body { overflow: hidden; }
+body { margin: 0; background: var(--night-2); color: var(--ice); font: 400 1.0625rem/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+.wrap { position: relative; max-width: 74rem; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 a { color: var(--aurora); text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--aurora); outline-offset: 3px; border-radius: 6px; }
 h1, h2, h3 { font-family: var(--display); color: var(--snow); font-weight: 600; margin: 0;
   font-variation-settings: "SOFT" 100, "WONK" 1; text-wrap: balance; letter-spacing: -.01em; }
 p { margin: 0; }
 .label { font: 500 .75rem/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--frost); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* ---------- top bar ---------- */
-.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
-.mark { display: inline-flex; align-items: center; gap: .6rem; color: var(--snow); text-decoration: none;
-  font: 600 1.35rem/1 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; }
-.mark svg { width: 1.7rem; height: 1.7rem; flex: none; }
-.mark b { font-weight: 600; color: var(--lamp); }
-.top nav { display: flex; gap: 1.25rem; }
-.top nav a { color: var(--ice); text-decoration: none; font-weight: 500; font-size: .95rem; }
-.top nav a:hover { color: var(--snow); text-decoration: underline; text-decoration-color: var(--aurora); }
-
-/* ---------- hero ---------- */
-.hero { display: grid; gap: 1.5rem 3.5rem; padding-block: 1rem 3.5rem;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
-  grid-template-areas: "globe intro" "globe note"; grid-template-rows: auto 1fr; align-items: start; }
-.intro { grid-area: intro; display: grid; gap: 1rem; padding-top: 1.5rem; }
-.intro h1 { font-size: clamp(2.3rem, 4.4vw, 3.5rem); line-height: 1.04; }
-.intro h1 em { font-style: italic; color: var(--lamp); font-weight: 500; }
-.intro p { max-width: 34rem; font-size: 1.125rem; }
-.globe-col { grid-area: globe; display: grid; gap: 1rem; justify-items: center; min-width: 0; }
-
-.stage { position: relative; width: 100%; max-width: 37.5rem; aspect-ratio: 600 / 680;
-  touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+/* ---------- intro: just the globe ---------- */
+.intro { position: fixed; inset: 0; z-index: 50; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
+  gap: 1.25rem; padding: 1.5rem max(16px, env(safe-area-inset-right, 0px)) calc(1.5rem + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  overflow: hidden;
+  background:
+    radial-gradient(1.5px 1.5px at 8% 14%, #fff, transparent), radial-gradient(1px 1px at 19% 31%, #cfe4ff, transparent),
+    radial-gradient(1.5px 1.5px at 33% 9%, #fff, transparent), radial-gradient(1px 1px at 62% 12%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 81% 7%, #cfe4ff, transparent), radial-gradient(1px 1px at 91% 26%, #fff, transparent),
+    radial-gradient(1px 1px at 72% 38%, #cfe4ff, transparent), radial-gradient(1px 1px at 5% 58%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 95% 62%, #fff, transparent), radial-gradient(1px 1px at 12% 84%, #cfe4ff, transparent),
+    radial-gradient(60rem 30rem at 50% 44%, rgba(86, 140, 205, .28), transparent 70%),
+    radial-gradient(50rem 24rem at 80% -4rem, rgba(111, 224, 192, .12), transparent 70%),
+    linear-gradient(#061426, #0d2542); }
+.stage { position: relative; width: min(34rem, 86vw, calc((100svh - 10rem) * 600 / 680)); aspect-ratio: 600 / 680;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; transform-origin: 50% 42.65%; }
 .stage.is-dragging { cursor: grabbing; }
 .tilt { position: absolute; inset: 0; transform-origin: 50% 96%; transition: transform .7s cubic-bezier(.2, 1.6, .4, 1); }
 .stage.is-dragging .tilt { transition: none; }
 .tilt.wobble { animation: wobble .9s cubic-bezier(.3, .6, .3, 1); }
-@keyframes wobble { 0% { transform: rotate(0) } 15% { transform: rotate(-6deg) } 35% { transform: rotate(5deg) }
-  55% { transform: rotate(-3.5deg) } 75% { transform: rotate(2deg) } 100% { transform: rotate(0) } }
-.tilt > svg, .tilt > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.tilt > canvas, .tilt > .glass { pointer-events: none; }
+@keyframes wobble { 0% { transform: rotate(0) } 15% { transform: rotate(-7deg) } 35% { transform: rotate(6deg) }
+  55% { transform: rotate(-4deg) } 75% { transform: rotate(2deg) } 100% { transform: rotate(0) } }
+.tilt > svg, .tilt > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.intro-ui { display: grid; justify-items: center; gap: .6rem; transition: opacity .4s; }
+.btn { appearance: none; border: 0; cursor: pointer; font: 600 1.05rem/1 var(--body); border-radius: 99px;
+  padding: .9rem 1.5rem; background: var(--lamp); color: #2a1a05; display: inline-flex; align-items: center; gap: .55rem;
+  box-shadow: 0 0 0 0 rgba(255, 198, 110, .5), 0 0 40px rgba(255, 198, 110, .25); transition: transform .15s, box-shadow .25s; }
+.btn:hover { box-shadow: 0 0 0 6px rgba(255, 198, 110, .22), 0 0 40px rgba(255, 198, 110, .35); }
+.btn:active { transform: translateY(1px) scale(.98); }
+.btn svg { width: 1.15rem; height: 1.15rem; }
+.quiet { appearance: none; background: none; border: 0; cursor: pointer; color: var(--frost); font: 500 .9rem/1 var(--body);
+  padding: .5rem .75rem; text-decoration: underline; text-underline-offset: .25em; text-decoration-color: var(--line); }
+.quiet:hover { color: var(--snow); }
+/* the dive: the globe rushes at the camera, snow whites out the frame */
+.intro.dive { pointer-events: none; }
+.intro.dive .intro-ui { opacity: 0; }
+.intro.dive .stage { will-change: transform; animation: dive 1.45s cubic-bezier(.6, 0, .9, .3) forwards; }
+@keyframes dive { to { transform: scale(13); } }
+.flash { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at 50% 45%, #fff, #e8f2ff 55%, #b9d4f2); }
 
-.spot { cursor: pointer; outline: none; }
-.spot .ring { opacity: 0; fill: none; stroke: var(--lamp); stroke-width: 2; stroke-dasharray: 3 5; stroke-linecap: round; }
+/* ---------- the village ---------- */
+.village { --u: 1; position: relative; height: 100svh; min-height: 34rem; overflow: hidden; background: #071732;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.world, .lift { position: absolute; inset: 0; }
+.world { transform: scale(1.32); transform-origin: 50% 62%; }
+.arrive .world { transform: none; transition: transform 2.6s cubic-bezier(.12, .75, .2, 1); }
+.lift { transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.layer { position: absolute; left: 50%; bottom: calc(var(--u) * -100px); width: calc(var(--u) * 2400px); height: calc(var(--u) * 1000px);
+  margin-left: calc(var(--u) * -1200px); display: block; will-change: transform; pointer-events: none; }
+.layer.hot .spot { pointer-events: auto; }
+.world > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* depth blur is baked into each layer's SVG (see soften()), so moving a layer costs nothing */
+.rise { opacity: 0; transform: translateY(70px); }
+.arrive .rise { opacity: 1; transform: none; transition: opacity 1.4s .7s, transform 2s .6s cubic-bezier(.2, .9, .2, 1); }
+.vignette { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(5, 14, 32, .5), transparent 22%, transparent 76%, rgba(5, 14, 32, .5)),
+    radial-gradient(ellipse at 50% 58%, transparent 52%, rgba(4, 12, 28, .5)); }
+
+.spot { cursor: pointer; }
 .spot .art { transition: filter .25s; }
-.spot:hover .art { filter: brightness(1.12) drop-shadow(0 0 5px rgba(255, 198, 110, .55)); }
-.spot.is-active .art { filter: drop-shadow(0 0 7px rgba(255, 198, 110, .95)); }
-.spot.is-active .ring { opacity: 1; animation: ring 14s linear infinite; }
-.spot:focus-visible .ring { opacity: 1; stroke: var(--aurora); stroke-dasharray: none; }
-@keyframes ring { to { stroke-dashoffset: -160; } }
+.spot:hover .art { filter: brightness(1.12) drop-shadow(0 0 8px rgba(255, 198, 110, .5)); }
+.spot.is-active .art { filter: drop-shadow(0 0 10px rgba(255, 198, 110, .95)); }
+
+.pins { pointer-events: none; opacity: 0; }
+.arrive .pins { opacity: 1; transition: opacity .9s 1.9s; }
+.pin { position: absolute; transform: translate(-50%, -100%); pointer-events: auto; appearance: none; cursor: pointer; white-space: nowrap;
+  padding: .34rem .7rem; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .28); background: rgba(8, 24, 48, .78);
+  color: var(--snow); font: 600 .8rem/1.2 var(--body); box-shadow: 0 6px 18px rgba(4, 12, 26, .45); transition: background .2s, color .2s, border-color .2s; }
+.pin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1px; height: calc(var(--u) * 14px); background: rgba(255, 255, 255, .45); }
+.pin:hover { border-color: var(--lamp); }
+.pin[aria-pressed="true"] { background: var(--lamp); color: #2a1a05; border-color: var(--lamp); }
 
 .beam { transform-origin: 0 0; animation: sweep 9s ease-in-out infinite; }
-@keyframes sweep { 0%, 100% { transform: rotate(-14deg) } 50% { transform: rotate(30deg) } }
+@keyframes sweep { 0%, 100% { transform: rotate(-12deg) } 50% { transform: rotate(26deg) } }
 .smoke circle { animation: puff 5s ease-in-out infinite; }
 .smoke circle:nth-child(2) { animation-delay: -1.6s } .smoke circle:nth-child(3) { animation-delay: -3.2s }
-@keyframes puff { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(3px, -4px) } }
-.flame { transform-origin: 32px -4px; animation: flick 1.1s ease-in-out infinite alternate; }
-@keyframes flick { from { transform: scale(1, 1) } to { transform: scale(.85, 1.18) } }
-.aur { animation: aur 11s ease-in-out infinite alternate; }
-.aur.b { animation-duration: 16s; animation-delay: -5s; }
-@keyframes aur { from { opacity: .18; transform: translateY(0) } to { opacity: .5; transform: translateY(-10px) } }
-.tw { animation: tw 3.4s ease-in-out infinite alternate; }
-@keyframes tw { from { opacity: .25 } to { opacity: 1 } }
+@keyframes puff { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(5px, -7px) } }
+.flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 1.1s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scale(1, 1) } to { transform: scale(.85, 1.2) } }
+.aur { opacity: .5; }
+.tw { animation: tw 2.6s ease-in-out infinite alternate; }
+@keyframes tw { from { opacity: .3 } to { opacity: 1 } }
 
-.tag { position: absolute; z-index: 2; transform: translate(-50%, -100%); pointer-events: none; white-space: nowrap;
-  padding: .28rem .65rem; border-radius: 99px; background: var(--lamp); color: #2a1a05;
-  font: 600 .8rem/1.2 var(--body); box-shadow: 0 6px 18px rgba(4, 12, 26, .5); }
-.tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 8px; height: 8px; background: inherit;
-  transform: translate(-50%, -55%) rotate(45deg); border-radius: 1px; }
-.tag.hover { background: var(--snow); color: var(--night); }
-
-.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; }
-.btn { appearance: none; border: 0; cursor: pointer; font: 600 1rem/1 var(--body); border-radius: 99px;
-  padding: .8rem 1.3rem; background: var(--lamp); color: #2a1a05; display: inline-flex; align-items: center; gap: .55rem;
-  box-shadow: 0 0 0 0 rgba(255, 198, 110, .5); transition: transform .15s, box-shadow .25s; }
-.btn:hover { box-shadow: 0 0 0 5px rgba(255, 198, 110, .22); }
-.btn:active { transform: translateY(1px) scale(.98); }
-.btn svg { width: 1.1rem; height: 1.1rem; }
-.hint { font-size: .9rem; color: var(--frost); }
+.hud { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: 1.1rem max(20px, env(safe-area-inset-right, 0px)) 0 max(20px, env(safe-area-inset-left, 0px)); opacity: 0; }
+.arrive .hud, .arrive .hint { opacity: 1; transition: opacity .9s 1.9s; }
+.mark { display: inline-flex; align-items: center; gap: .55rem; color: var(--snow); text-decoration: none;
+  font: 600 1.2rem/1 var(--display); font-variation-settings: "SOFT" 100, "WONK" 1; text-shadow: 0 2px 12px rgba(4, 12, 28, .8); }
+.mark svg { width: 1.6rem; height: 1.6rem; flex: none; }
+.mark b { font-weight: 600; color: var(--lamp); }
+.hud nav { display: flex; gap: 1.25rem; }
+.hud nav a { color: var(--snow); text-decoration: none; font-weight: 600; font-size: .95rem; text-shadow: 0 2px 12px rgba(4, 12, 28, .9); }
+.hud nav a:hover { text-decoration: underline; text-decoration-color: var(--aurora); }
+.hint { position: absolute; z-index: 5; left: 50%; bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); opacity: 0;
+  display: flex; align-items: center; gap: .75rem; white-space: nowrap; padding: .55rem 1rem; border-radius: 99px;
+  background: rgba(8, 24, 48, .78); border: 1px solid var(--line); color: var(--snow); font-size: .9rem; font-weight: 500; }
+.hint a { font-weight: 600; }
+.village.has-note .hint { display: none; }
 
 /* ---------- field note ---------- */
-.note { grid-area: note; display: grid; gap: 1rem; padding: 1.5rem; border-radius: 20px; min-width: 0;
-  background: linear-gradient(160deg, rgba(27, 66, 108, .72), rgba(15, 42, 74, .72));
-  border: 1px solid var(--line); box-shadow: 0 24px 60px -30px rgba(2, 8, 20, .9), inset 0 1px 0 rgba(255, 255, 255, .08);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.note { position: absolute; z-index: 6; right: max(20px, env(safe-area-inset-right, 0px)); bottom: 1.5rem; width: min(25rem, calc(100% - 40px));
+  max-height: calc(100% - 6rem); overflow: auto; display: grid; gap: .85rem; padding: 1.35rem; border-radius: 20px;
+  background: linear-gradient(160deg, rgba(24, 60, 102, .92), rgba(12, 36, 68, .94));
+  border: 1px solid rgba(185, 214, 242, .28); box-shadow: 0 30px 70px -20px rgba(2, 8, 20, .95), inset 0 1px 0 rgba(255, 255, 255, .1);
+  user-select: text; -webkit-user-select: text; }
+.note.left { right: auto; left: max(20px, env(safe-area-inset-left, 0px)); }
 .note-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .pager { display: flex; gap: .4rem; }
-.pager button { appearance: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; cursor: pointer;
-  border: 1px solid var(--line); background: rgba(8, 26, 48, .45); color: var(--snow); font: 500 1.1rem/1 var(--body);
+.pager button { appearance: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(8, 26, 48, .5); color: var(--snow); font: 500 1.05rem/1 var(--body);
   display: grid; place-items: center; transition: border-color .2s, background .2s; }
 .pager button:hover { border-color: var(--aurora); background: rgba(111, 224, 192, .12); }
 .note-head { display: grid; gap: .5rem; }
-.note h2 { font-size: clamp(1.7rem, 2.6vw, 2.15rem); line-height: 1.1; }
+.note h2 { font-size: clamp(1.6rem, 2.4vw, 1.95rem); line-height: 1.1; }
 .concept { justify-self: start; font: 500 .8rem/1 var(--mono); letter-spacing: .06em; color: var(--night);
   background: var(--aurora); padding: .35rem .6rem; border-radius: 6px; }
-.lead { color: var(--snow); font: 500 1.2rem/1.4 var(--display); font-variation-settings: "SOFT" 100; }
-.note .body { max-width: 62ch; }
+.lead { color: var(--snow); font: 500 1.15rem/1.4 var(--display); font-variation-settings: "SOFT" 100; }
+.note .body { font-size: 1rem; }
 .look { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start;
-  padding-top: 1rem; border-top: 1px dashed var(--line); font-size: .98rem; }
+  padding-top: .85rem; border-top: 1px dashed var(--line); font-size: .95rem; }
 .look .dot { width: .7rem; height: .7rem; margin-top: .45rem; border-radius: 50%; background: var(--lamp);
   box-shadow: 0 0 0 4px rgba(255, 198, 110, .2), 0 0 14px var(--lamp); }
 .look strong { display: block; margin-bottom: .15rem; }
@@ -172,27 +172,24 @@ p { margin: 0; }
   border: 1px solid var(--line); background: rgba(8, 26, 48, .35); }
 
 /* ---------- trail ---------- */
-.drift { display: block; width: 100%; height: clamp(2.5rem, 6vw, 5rem); margin-bottom: -1px; }
-.trail-sec { background: linear-gradient(#11305280, transparent 26rem), var(--night-2); }
-.trail-sec .wrap { padding-block: 2rem 4rem; display: grid; gap: 2rem; }
+.trail-sec { background: linear-gradient(#143459, var(--night-2) 22rem); border-top: 1px solid var(--line); }
+.trail-sec .wrap { padding-block: 4rem; display: grid; gap: 2rem; }
 .sec-head { display: grid; gap: .5rem; max-width: 40rem; }
 .sec-head h2 { font-size: clamp(1.8rem, 3vw, 2.4rem); line-height: 1.12; }
-.trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem 1rem;
-  grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem 1rem; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .trail li { position: relative; min-width: 0; }
-.trail li::before { /* the dotted path between stops */
-  content: ""; position: absolute; top: 3.4rem; left: 50%; width: calc(100% + 1rem); height: 0;
+.trail li::before { content: ""; position: absolute; top: 3.4rem; left: 50%; width: calc(100% + 1rem); height: 0;
   border-top: 2px dotted rgba(111, 224, 192, .45); }
 .trail li:nth-child(4n)::before, .trail li:last-child::before { display: none; }
 .trail button { position: relative; appearance: none; width: 100%; background: none; border: 0; cursor: pointer; color: inherit;
   font: inherit; display: grid; justify-items: center; gap: .35rem; text-align: center; padding: 0 .25rem .5rem; border-radius: 14px; }
 .trail .puck { width: 6.8rem; height: 6.8rem; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
   background: radial-gradient(circle at 35% 25%, #2b5a8c, #12305a 70%); border: 1px solid var(--line);
-  box-shadow: inset 0 -14px 0 -2px #dbe9f9, inset 0 0 0 4px rgba(255, 255, 255, .05); transition: transform .2s, border-color .2s, box-shadow .2s; }
-.trail .puck svg { width: 78%; height: 78%; overflow: visible; margin-top: .3rem; }
+  box-shadow: inset 0 -16px 0 -2px #dbe9f9, inset 0 0 0 4px rgba(255, 255, 255, .05); transition: transform .2s, border-color .2s, box-shadow .2s; }
+.trail .puck svg { width: 80%; height: 80%; overflow: visible; }
 .trail button:hover .puck { transform: translateY(-3px); border-color: rgba(255, 198, 110, .7); }
 .trail button[aria-current="true"] .puck { border-color: var(--lamp);
-  box-shadow: inset 0 -14px 0 -2px #dbe9f9, 0 0 0 4px rgba(255, 198, 110, .22), 0 0 28px rgba(255, 198, 110, .35); }
+  box-shadow: inset 0 -16px 0 -2px #dbe9f9, 0 0 0 4px rgba(255, 198, 110, .22), 0 0 28px rgba(255, 198, 110, .35); }
 .trail .n { font: 500 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--aurora); margin-top: .35rem; }
 .trail .place { font: 600 1.08rem/1.2 var(--display); color: var(--snow); font-variation-settings: "SOFT" 100, "WONK" 1; }
 .trail .what { font-size: .9rem; color: var(--frost); }
@@ -200,8 +197,7 @@ p { margin: 0; }
 /* ---------- shelf ---------- */
 .shelf-sec .wrap { padding-block: 1rem 4rem; display: grid; gap: 2rem; }
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: end;
-  padding-bottom: 1.1rem; border-bottom: 10px solid #3b2a22; border-radius: 0 0 6px 6px;
-  box-shadow: 0 16px 24px -14px rgba(2, 8, 20, .9); }
+  padding-bottom: 1.1rem; border-bottom: 10px solid #3b2a22; border-radius: 0 0 6px 6px; box-shadow: 0 16px 24px -14px rgba(2, 8, 20, .9); }
 .mini { display: grid; justify-items: center; gap: .15rem; text-align: center; min-width: 0; }
 .mini .orb { width: min(9.5rem, 100%); aspect-ratio: 1; border-radius: 50%; position: relative; overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .28);
@@ -219,22 +215,20 @@ p { margin: 0; }
 .mini h3 { font-size: 1.15rem; margin-top: .7rem; }
 .mini p { font-size: .9rem; color: var(--frost); }
 .mini .label { color: var(--lamp); margin-top: .35rem; }
-
 footer .wrap { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap;
   gap: .5rem 1.5rem; justify-content: space-between; font-size: .9rem; color: var(--frost); }
 
-/* ---------- narrow ---------- */
 @media (max-width: 880px) {
-  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "globe" "note"; gap: 1.5rem; }
-  .intro { padding-top: .5rem; }
   .trail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .trail li:nth-child(2n)::before { display: none; }
   .trail .puck { width: 5.8rem; height: 5.8rem; }
   .trail li::before { top: 2.9rem; }
 }
-@media (max-width: 520px) {
-  .top nav { display: none; }
-  .note { padding: 1.15rem; }
+@media (max-width: 640px) {
+  .hud nav a:not(:first-child) { display: none; }
+  .note, .note.left { left: 10px; right: 10px; bottom: 10px; width: auto; max-height: 50%; padding: 1.1rem; border-radius: 18px; }
+  .pin { font-size: .74rem; padding: .3rem .6rem; }
+  .hint { font-size: .82rem; gap: .5rem; padding: .5rem .8rem; }
   .shelf { gap: .5rem; }
   .mini h3 { font-size: 1rem; }
   .mini .label { font-size: .62rem; letter-spacing: .06em; }
@@ -247,76 +241,85 @@ footer .wrap { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); 
 </head>
 <body>
 
-<header class="wrap top">
-  <a class="mark" href="#globe" aria-label="GenAI.Land home">
-    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13.5" r="11.5" fill="#173b66" stroke="#bdd6ee" stroke-width="1.5"/><path d="M6.4 19.5c3-2.6 6-2.6 9.6-.6s6.6 1.4 9.6-.2A11.5 11.5 0 0 1 6.4 19.5Z" fill="#f3f8ff"/><path d="M16 8.5l4 8h-8z" fill="#6fe0c0"/><circle cx="10.5" cy="9.5" r="1" fill="#fff"/><circle cx="22" cy="12" r=".8" fill="#fff"/><path d="M8 25h16l2 5H6z" fill="#ffc66e"/></svg>
-    <span>GenAI<b>.</b>Land</span>
-  </a>
-  <nav aria-label="Sections">
-    <a href="#globe">The globe</a>
-    <a href="#trail">The trail</a>
-    <a href="#shelf">More globes</a>
-  </nav>
-</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="defs"></svg>
 
-<main>
-  <section class="wrap hero" id="globe">
-    <div class="intro">
-      <p class="label">A winter village for curious people</p>
-      <h1>A small snowy world for learning <em>how AI works</em></h1>
-      <p>Eight landmarks sit inside the globe. Each one explains one idea behind modern AI and agents. Pick a landmark, or follow the trail from the first stop.</p>
+<div class="intro" id="intro">
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Snow globe. Shake it to step inside GenAI.Land.">
+    <div class="tilt" id="tilt">
+      <svg id="scene" viewBox="0 0 600 680" aria-hidden="true"></svg>
+      <canvas id="snow" aria-hidden="true"></canvas>
+      <svg class="glass" viewBox="0 0 600 680" aria-hidden="true">
+        <defs>
+          <radialGradient id="vig" cx="50%" cy="46%" r="52%"><stop offset=".72" stop-color="#081a30" stop-opacity="0"/><stop offset="1" stop-color="#081a30" stop-opacity=".55"/></radialGradient>
+          <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#bdd6ee" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+          <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <circle cx="300" cy="290" r="259" fill="url(#vig)"/>
+        <circle cx="300" cy="290" r="260" fill="none" stroke="url(#rim)" stroke-width="3"/>
+        <path d="M92 214A224 224 0 0 1 232 78" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".42" filter="url(#soft)"/>
+        <path d="M104 196A214 214 0 0 1 178 116" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        <ellipse cx="452" cy="418" rx="16" ry="44" transform="rotate(-38 452 418)" fill="#fff" opacity=".1" filter="url(#soft)"/>
+      </svg>
     </div>
+  </div>
+  <div class="intro-ui">
+    <button class="btn" id="shake" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.500 3.500 12 6l2.500-2.500M9.500 20.500 12 18l2.500 2.500"/></svg>
+      Shake the globe
+    </button>
+    <button class="quiet" id="skip" type="button">Step inside without the shake</button>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
 
-    <div class="globe-col">
-      <div class="stage" id="stage">
-        <div class="tilt" id="tilt">
-          <svg id="scene" viewBox="0 0 600 680" role="group" aria-label="Snow globe village with eight landmarks"></svg>
-          <canvas id="snow" aria-hidden="true"></canvas>
-          <svg class="glass" viewBox="0 0 600 680" aria-hidden="true">
-            <defs>
-              <radialGradient id="vig" cx="50%" cy="46%" r="52%"><stop offset=".72" stop-color="#081a30" stop-opacity="0"/><stop offset="1" stop-color="#081a30" stop-opacity=".55"/></radialGradient>
-              <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".5" stop-color="#bdd6ee" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
-              <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
-            </defs>
-            <circle cx="300" cy="290" r="259" fill="url(#vig)"/>
-            <circle cx="300" cy="290" r="260" fill="none" stroke="url(#rim)" stroke-width="3"/>
-            <path d="M92 214A224 224 0 0 1 232 78" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".42" filter="url(#soft)"/>
-            <path d="M104 196A214 214 0 0 1 178 116" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
-            <ellipse cx="452" cy="418" rx="16" ry="44" transform="rotate(-38 452 418)" fill="#fff" opacity=".1" filter="url(#soft)"/>
-          </svg>
-        </div>
-        <div class="tag" id="tag" aria-hidden="true"></div>
-        <div class="tag hover" id="tagHover" aria-hidden="true" hidden></div>
-      </div>
-      <div class="controls">
-        <button class="btn" id="shake" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>
-          Shake the globe
-        </button>
-        <span class="hint">or drag it side to side</span>
-      </div>
-    </div>
+<main id="main">
+  <section class="village" id="village" aria-label="The village of GenAI.Land">
+    <h1 class="sr">GenAI Land: a winter village for learning how AI and agents work</h1>
+    <div class="world"><div class="lift" id="lift">
+      <svg class="layer" id="L-sky" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer" id="L-mtn" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer" id="L-title" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer" id="L-far" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <canvas id="snowFar" aria-hidden="true"></canvas>
+      <svg class="layer hot" id="L-back" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer hot" id="L-mid" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer hot" id="L-near" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <canvas id="snowMid" aria-hidden="true"></canvas>
+      <svg class="layer" id="L-front" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <svg class="layer" id="L-fg" viewBox="-400 0 2400 1000" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <canvas id="snowNear" aria-hidden="true"></canvas>
+      <div class="vignette"></div>
+      <div class="layer pins" id="P-back"></div>
+      <div class="layer pins" id="P-mid"></div>
+      <div class="layer pins" id="P-near"></div>
+    </div></div>
 
-    <article class="note" aria-live="polite">
+    <header class="hud">
+      <a class="mark" href="#village" aria-label="GenAI.Land">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="13.500" r="11.500" fill="#173b66" stroke="#bdd6ee" stroke-width="1.500"/><path d="M6.400 19.500c3-2.600 6-2.600 9.600-.6s6.600 1.400 9.600-.2A11.500 11.500 0 0 1 6.400 19.500Z" fill="#f3f8ff"/><path d="M16 8.500l4 8h-8z" fill="#6fe0c0"/><path d="M8 25h16l2 5H6z" fill="#ffc66e"/></svg>
+        <span>GenAI<b>.</b>Land</span>
+      </a>
+      <nav aria-label="Sections"><a href="#trail">The trail</a><a href="#shelf">More globes</a></nav>
+    </header>
+
+    <p class="hint"><span>Pick a landmark to learn its idea</span><a href="#trail">Follow the trail &darr;</a></p>
+
+    <article class="note" id="note" aria-live="polite" hidden>
       <div class="note-top">
-        <span class="label" id="nCount">Stop 1 of 8</span>
+        <span class="label" id="nCount"></span>
         <div class="pager">
           <button type="button" id="prev" aria-label="Previous stop">&larr;</button>
           <button type="button" id="next" aria-label="Next stop">&rarr;</button>
+          <button type="button" id="closeNote" aria-label="Close">&times;</button>
         </div>
       </div>
-      <div class="note-head">
-        <h2 id="nPlace"></h2>
-        <span class="concept" id="nConcept"></span>
-      </div>
+      <div class="note-head"><h2 id="nPlace"></h2><span class="concept" id="nConcept"></span></div>
       <p class="lead" id="nLead"></p>
       <p class="body" id="nBody"></p>
-      <div class="look"><span class="dot" aria-hidden="true"></span><p><strong class="label">In the globe</strong><span id="nLook"></span></p></div>
+      <div class="look"><span class="dot" aria-hidden="true"></span><p><strong class="label">In the village</strong><span id="nLook"></span></p></div>
       <ul class="terms" id="nTerms" aria-label="Terms to know"></ul>
     </article>
   </section>
-
-  <svg class="drift" viewBox="0 0 1200 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 80V46c120-30 260-34 400-12s250 30 400 4 280-30 400-6v48Z" fill="#11305280"/><path d="M0 80V60c160-22 300-18 460-2s300 14 440-6 220-12 300 2v26Z" fill="#0d2542"/></svg>
 
   <section class="trail-sec" id="trail">
     <div class="wrap">
@@ -331,10 +334,7 @@ footer .wrap { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); 
 
   <section class="shelf-sec" id="shelf">
     <div class="wrap">
-      <div class="sec-head">
-        <p class="label">On the shelf</p>
-        <h2>More globes are being built</h2>
-      </div>
+      <div class="sec-head"><p class="label">On the shelf</p><h2>More globes are being built</h2></div>
       <div class="shelf">
         <div class="mini" style="--tint:#2f8f86"><div class="orb"></div><div class="foot"></div><h3>Evals Observatory</h3><p>How to tell if it works</p><p class="label">Being built</p></div>
         <div class="mini" style="--tint:#7a5bc4"><div class="orb"></div><div class="foot"></div><h3>Guardrail Lodge</h3><p>Keeping agents safe</p><p class="label">Being built</p></div>
@@ -348,312 +348,474 @@ footer .wrap { padding-block: 1.5rem 2.5rem; border-top: 1px solid var(--line); 
 
 <script>
 (() => {
-  const SNOW = '#f4f9ff', SH = '#cfe0f5', W = '#ffd27a';
+  const SNOW = '#f6faff', SH = '#c4d8f2', LAMP = '#ffd27a', INK = '#0b1d3a';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  const f = n => +n.toFixed(1);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), x = p(a), y = p(b);
+    return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+  const dark = (c, t) => mix(c, INK, t);
 
   /* ---------- content: swap freely, the visuals read from here ---------- */
   const STOPS = [
-    { id: 'tokens', place: 'Token Workshop', concept: 'Tokens', x: 168, y: 432, s: .95, h: 62, hit: [-34, -62, 90, 68], layer: 'mid',
+    { id: 'tokens', place: 'Token Workshop', concept: 'Tokens', row: 'mid', x: 350, s: .95, top: 128,
       lead: 'Text gets chopped into small pieces before a model reads it.',
       body: 'A language model never sees whole sentences. A tokenizer splits text into tokens: short chunks such as a word, part of a word, or a punctuation mark. The model reads and writes one token at a time, and limits and prices are counted in tokens.',
-      look: 'The blocks stacked outside the workshop are one sentence, cut up and ready to go.',
+      look: 'The blocks stacked outside the workshop are one word, "snowflakes", cut into the pieces a model would read.',
       terms: ['tokenizer', 'subword', 'vocabulary'] },
-    { id: 'embeddings', place: 'Embedding Pond', concept: 'Embeddings', x: 232, y: 506, s: 1, h: 24, hit: [-50, -24, 100, 32], layer: 'front',
+    { id: 'embeddings', place: 'Embedding Pond', concept: 'Embeddings', row: 'near', x: 560, s: 1.1, top: 78,
       lead: 'Meaning becomes a position on a map.',
       body: 'An embedding turns a word, sentence or document into a long list of numbers. Things with similar meaning land near each other, so "sled" sits closer to "toboggan" than to "tax form". Search and retrieval both work by measuring that distance.',
       look: 'The lights under the ice gather in clusters. Each cluster is a group of related ideas.',
       terms: ['vector', 'similarity', 'vector space'] },
-    { id: 'attention', place: 'Attention Lighthouse', concept: 'Attention', x: 118, y: 356, s: 1, h: 96, hit: [-28, -96, 56, 102], layer: 'back',
+    { id: 'attention', place: 'Attention Lighthouse', concept: 'Attention', row: 'back', x: 240, s: .62, top: 250,
       lead: 'The model decides which earlier words matter right now.',
       body: 'For every token it writes, a transformer looks back over the text so far and weighs each piece by relevance. That is how "it" gets linked to the right noun three sentences earlier. Many of these sweeps run side by side, layer after layer.',
       look: 'The beam sweeps the village and rests longest on what matters for the next word.',
       terms: ['transformer', 'self-attention', 'attention heads'] },
-    { id: 'context', place: 'Context Window Cabin', concept: 'Context window', x: 308, y: 440, s: 1, h: 62, hit: [-40, -60, 80, 66], layer: 'mid',
+    { id: 'context', place: 'Context Window Cabin', concept: 'Context window', row: 'mid', x: 1120, s: .95, top: 122,
       lead: 'A model can only work with what fits in view.',
       body: 'The context window is everything the model can see at once: instructions, the conversation so far, documents, and tool results. It is measured in tokens and it has a ceiling. Anything outside it does not exist for the model on that turn, so choosing what goes in is a core skill.',
       look: 'One big window lights the cabin. Whatever you can see through it is all the model has.',
       terms: ['context length', 'context engineering', 'truncation'] },
-    { id: 'prompts', place: 'Prompt Post Office', concept: 'Prompts', x: 384, y: 506, s: .9, h: 50, hit: [-30, -48, 80, 54], layer: 'front',
+    { id: 'prompts', place: 'Prompt Post Office', concept: 'Prompts', row: 'near', x: 1010, s: 1.15, top: 116,
       lead: 'Clear letters get better replies.',
       body: 'A prompt is the message you send to a model: the task, the background it needs, examples, and the shape of the answer you want. A system prompt sets the standing role and rules. Models follow specific, well explained requests far better than vague ones.',
       look: 'The flag on the mailbox is up. A letter is on its way.',
       terms: ['system prompt', 'few-shot examples', 'instructions'] },
-    { id: 'tools', place: 'Tool Shed', concept: 'Tools', x: 442, y: 438, s: .92, h: 42, hit: [-32, -42, 64, 48], layer: 'mid',
+    { id: 'tools', place: 'Tool Shed', concept: 'Tools', row: 'mid', x: 1440, s: .95, top: 104,
       lead: 'Tools let a model do things as well as say things.',
       body: 'On its own a model can only produce text. Give it tools, each described by a name and the inputs it takes, and it can ask to run a search, query a database, or call an API. Your code runs the tool and hands the result back for the model to read.',
       look: 'Every tool hangs on its own peg, so the model knows what it can reach for.',
       terms: ['function calling', 'tool use', 'MCP'] },
-    { id: 'retrieval', place: 'Retrieval Library', concept: 'Retrieval (RAG)', x: 286, y: 350, s: .8, h: 56, hit: [-40, -54, 80, 60], layer: 'back',
+    { id: 'retrieval', place: 'Retrieval Library', concept: 'Retrieval (RAG)', row: 'back', x: 770, s: .62, top: 128,
       lead: 'Look it up before answering.',
       body: 'A model knows what it was trained on, plus whatever is in its context window. Retrieval-augmented generation first finds the relevant passages in your own documents, usually with embeddings, and places them in the prompt. The answer can then point to sources the model never memorized.',
-      look: 'The library keeps every book. Only the pages that match the question are carried over to the cabin window.',
+      look: 'The library keeps every book. Only the pages that match the question are carried down to the cabin window.',
       terms: ['RAG', 'chunking', 'vector search'] },
-    { id: 'agents', place: 'Agent Basecamp', concept: 'Agents', x: 452, y: 356, s: .9, h: 54, hit: [-46, -52, 92, 62], layer: 'back',
+    { id: 'agents', place: 'Agent Basecamp', concept: 'Agents', row: 'back', x: 1290, s: .62, top: 124,
       lead: 'A model that works in a loop until the job is done.',
       body: 'An agent is a model given a goal, a set of tools, and room to take several steps. It plans, acts with a tool, reads the result, and decides what to do next, repeating until it is finished or needs a person. A good agent depends on every earlier stop on the trail.',
       look: 'The tracks around the camp form a loop: head out, come back, check the map, head out again.',
       terms: ['agent loop', 'planning', 'multi-agent'] },
   ];
-  const byId = Object.fromEntries(STOPS.map(s => [s.id, s]));
+  const BOX = { tokens: [-75, -135, 255, 150], context: [-100, -125, 250, 140], prompts: [-70, -118, 200, 132], tools: [-70, -108, 200, 122],
+    retrieval: [-105, -132, 265, 146], attention: [-45, -250, 90, 262], agents: [-150, -128, 310, 165], embeddings: [-165, -74, 330, 86] };
 
-  /* ---------- landmark drawings, local coords with the doorstep at 0,0 ---------- */
-  const ART = {
-    tokens: `
-      <g class="smoke" fill="#fff"><circle cx="15" cy="-66" r="3.5" opacity=".38"/><circle cx="19" cy="-75" r="4.5" opacity=".24"/><circle cx="16" cy="-86" r="5.5" opacity=".13"/></g>
-      <rect x="10" y="-56" width="9" height="20" fill="#6f392e"/><rect x="8" y="-59" width="13" height="4" rx="2" fill="${SNOW}"/>
-      <rect x="-26" y="-28" width="52" height="28" fill="#8f4e3d"/><rect x="-26" y="-28" width="52" height="5" fill="#6f392e"/>
-      <path d="M-33-27 0-52l33 25Z" fill="${SNOW}"/><path d="M-33-27 0-52v7l-25 18Z" fill="${SH}" opacity=".7"/>
-      <rect x="-6" y="-17" width="12" height="17" rx="1" fill="#4a2a22"/>
-      <rect x="-21" y="-19" width="10" height="9" fill="${W}"/><rect x="11" y="-19" width="10" height="9" fill="${W}"/>
-      <rect x="30" y="-8" width="7" height="7" rx="1" fill="#6fe0c0"/><rect x="38" y="-8" width="7" height="7" rx="1" fill="#ffc66e"/>
-      <rect x="46" y="-8" width="7" height="7" rx="1" fill="#e8637f"/><rect x="34" y="-16" width="7" height="7" rx="1" fill="#9cc7f0"/><rect x="42" y="-16" width="7" height="7" rx="1" fill="#f4f9ff"/>`,
-    embeddings: `
-      <ellipse cx="0" cy="-7" rx="48" ry="13" fill="${SH}"/><ellipse cx="0" cy="-7" rx="44" ry="10.5" fill="url(#iceG)"/>
-      <path d="M-27-4-17-5-24-10-17-13M-17-5-24-10" stroke="#6fe0c0" stroke-width=".8" fill="none" opacity=".7"/>
-      <path d="M13-11 22-6 27-11 13-11M22-6 14-3" stroke="#ffc66e" stroke-width=".8" fill="none" opacity=".7"/>
-      <g fill="#6fe0c0"><circle cx="-27" cy="-4" r="2"/><circle cx="-17" cy="-5" r="2.3"/><circle cx="-24" cy="-10" r="1.8"/><circle cx="-17" cy="-13" r="1.6"/></g>
-      <g fill="#ffc66e"><circle cx="13" cy="-11" r="1.8"/><circle cx="22" cy="-6" r="2.3"/><circle cx="27" cy="-11" r="1.8"/><circle cx="14" cy="-3" r="1.7"/></g>
-      <circle cx="-1" cy="-3" r="1.8" fill="#e8637f"/>`,
-    attention: `
-      <g transform="translate(0 -77)"><g class="beam"><path d="M0 0 190-38V44Z" fill="url(#beamG)"/></g></g>
-      <path d="M-11 0-7-68H7l4 68Z" fill="${SNOW}"/><path d="M2 0 1.5-68H7l4 68Z" fill="${SH}" opacity=".8"/>
-      <path d="M-9.8-20-8.7-38H8.7l1.1 18Z" fill="#e8637f"/><path d="M-7.9-52-7.1-66H7.1l.8 14Z" fill="#e8637f"/>
-      <rect x="-10.5" y="-71.5" width="21" height="3.5" rx="1" fill="#33506f"/>
-      <rect x="-6.5" y="-83" width="13" height="12" fill="${W}"/><path d="M0-83v12" stroke="#b9772a" stroke-width="1"/>
-      <path d="M-9.5-83 0-94l9.5 11Z" fill="#33506f"/><path d="M-5-88 0-94l5 6q-5-2-10 0Z" fill="${SNOW}"/>
-      <path d="M-3 0v-7a3 3 0 0 1 6 0v7Z" fill="#33506f"/>`,
-    context: `
-      <ellipse cx="0" cy="-17" rx="46" ry="26" fill="url(#lampG)"/>
-      <rect x="-32" y="-32" width="64" height="32" fill="#6b4a36"/><path d="M-32-24h64M-32-16h64M-32-8h64" stroke="#553a2a" stroke-width="1"/>
-      <path d="M-39-31 0-58l39 27Z" fill="${SNOW}"/><path d="M-39-31 0-58v7l-30 20Z" fill="${SH}" opacity=".7"/>
-      <rect x="-23" y="-28" width="46" height="23" rx="2" fill="#3a2619"/><rect x="-20.5" y="-25.5" width="41" height="18" fill="${W}"/>
-      <path d="M-16-21H5M-16-16.5h27M-16-12H-1" stroke="#b9772a" stroke-width="1.7" stroke-linecap="round"/>
-      <rect x="-25" y="-6" width="50" height="2.5" rx="1" fill="${SNOW}"/>`,
-    prompts: `
-      <rect x="-22" y="-26" width="44" height="26" fill="#2f7f86"/><rect x="-22" y="-26" width="44" height="4" fill="#1d5560"/>
-      <path d="M-28-25 0-46l28 21Z" fill="${SNOW}"/><path d="M-28-25 0-46v6l-21 15Z" fill="${SH}" opacity=".7"/>
-      <rect x="-17" y="-17" width="11" height="17" rx="1" fill="#1d5560"/><circle cx="-8.5" cy="-8" r="1" fill="${W}"/>
-      <rect x="-1" y="-19" width="18" height="12" rx="1" fill="#fdf6e3"/><path d="M-1-19l9 7 9-7" fill="none" stroke="#c9a24d" stroke-width="1.2"/>
-      <rect x="33.5" y="-16" width="3" height="16" fill="#553a2a"/><path d="M27-15v-7a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v7Z" fill="#e8637f"/>
-      <path d="M28-24a4 4 0 0 1 3-2h8a4 4 0 0 1 3 2q-7-2-14 0Z" fill="${SNOW}"/><path d="M43-21v-10h6v4h-6" fill="#ffc66e" stroke="#ffc66e" stroke-width="1" stroke-linejoin="round"/>`,
-    tools: `
-      <path d="M-24 0v-30l48 8V0Z" fill="#4c6a8f"/><path d="M-30-31 29-21v-5.5L-30-37Z" fill="${SNOW}"/>
-      <rect x="-17" y="-21" width="26" height="21" fill="${W}"/>
-      <g stroke="#3a2619" stroke-linecap="round" fill="none"><path d="M-11-15v10" stroke-width="2.2"/><circle cx="-11" cy="-16" r="2.4" stroke-width="1.6"/>
-      <path d="M-3.5-14v9" stroke-width="2"/><path d="M4-17l-1 12" stroke-width="2"/></g>
-      <rect x="-7.5" y="-18" width="8" height="3.4" rx="1" fill="#3a2619"/><path d="M1.5-17.5h5l-1 5Z" fill="#3a2619"/>
-      <path d="M14 0l6-20M19.5 0l6-20M15.5-5h5.5M17-10h5.5M18.5-15h5.5" stroke="#d9b98a" stroke-width="1.4" stroke-linecap="round" fill="none"/>`,
-    retrieval: `
-      <rect x="-34" y="-30" width="68" height="30" fill="#93a3c2"/><rect x="-38" y="-4" width="76" height="4" fill="#dfe7f5"/>
-      <path d="M-39-30 0-53l39 23Z" fill="${SNOW}"/><path d="M-27-31 0-46l27 15Z" fill="#7f90b1"/><rect x="-36" y="-32.5" width="72" height="3.5" fill="#dfe7f5"/>
-      <g fill="#eef3fb"><rect x="-30" y="-29" width="5.5" height="25"/><rect x="-18" y="-29" width="5.5" height="25"/><rect x="12.5" y="-29" width="5.5" height="25"/><rect x="24.5" y="-29" width="5.5" height="25"/></g>
-      <path d="M-7-4v-14a7 7 0 0 1 14 0v14Z" fill="${W}"/><path d="M0-25v21" stroke="#b9772a" stroke-width="1"/>`,
-    agents: `
-      <ellipse cx="2" cy="-3" rx="44" ry="9.5" fill="none" stroke="#7fa3cf" stroke-width="1.8" stroke-dasharray="1 5.5" stroke-linecap="round"/>
-      <path d="M-2-34v-17" stroke="#d9b98a" stroke-width="1.5"/><path d="M-2-51l16 4.500-16 4.500Z" fill="#6fe0c0"/>
-      <path d="M-24 0-2-34 20 0Z" fill="#e7994a"/><path d="M-2-34 20 0H8Z" fill="#c2752c"/><path d="M-9 0l7-17 6 17Z" fill="${W}"/>
-      <path d="M-7.500-25.500-2-34l5.500 8.500q-5.500-2.500-11 0Z" fill="${SNOW}"/>
-      <ellipse cx="32" cy="-4" rx="10" ry="8" fill="url(#lampG)"/><path d="M26.500-1.500h11" stroke="#553a2a" stroke-width="2.6" stroke-linecap="round"/>
-      <path class="flame" d="M32-3q-5.500-6 0-13q5.500 7 0 13Z" fill="#ffb24d"/>`,
-  };
+  /* ---------- shared paint ---------- */
+  $('defs').innerHTML = `<defs>
+    <radialGradient id="lampG"><stop offset="0" stop-color="#ffc66e" stop-opacity=".55"/><stop offset="1" stop-color="#ffc66e" stop-opacity="0"/></radialGradient>
+    <radialGradient id="shadowG"><stop offset=".3" stop-color="#27477a" stop-opacity=".45"/><stop offset="1" stop-color="#27477a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="paneG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset="1" stop-color="#ffb648"/></linearGradient>
+    <linearGradient id="roofG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef5ff"/><stop offset="1" stop-color="#a9c3e6"/></linearGradient>
+    <linearGradient id="towerG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e3edfa"/><stop offset="1" stop-color="#9fb8dc"/></linearGradient>
+    <linearGradient id="beamG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="460" y2="0"><stop offset="0" stop-color="#ffe9b8" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9b8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="iceG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b8fc9"/><stop offset=".5" stop-color="#2a5f9a"/><stop offset="1" stop-color="#173b66"/></linearGradient>
+    <radialGradient id="moonG"><stop offset="0" stop-color="#fff6d6" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="skyG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="520"><stop offset="0" stop-color="#071732"/><stop offset=".5" stop-color="#143b72"/><stop offset=".86" stop-color="#3f73b0"/><stop offset="1" stop-color="#7d95c8"/></linearGradient>
+    <radialGradient id="duskG"><stop offset="0" stop-color="#f3a9b8" stop-opacity=".5"/><stop offset="1" stop-color="#f3a9b8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2a22"/><stop offset=".3" stop-color="#7a5540"/><stop offset=".6" stop-color="#5a3d2e"/><stop offset="1" stop-color="#2c1f19"/></linearGradient>
+    <linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#d9a24d"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
+    <filter id="blur14" x="-20%" y="-120%" width="140%" height="340%"><feGaussianBlur stdDeviation="16"/></filter>
+    ${[['mtn', 2.6], ['far', 1.7], ['title', .45], ['front', 2.4], ['fg', 9]].map(([n, d]) => `<filter id="dof-${n}" filterUnits="userSpaceOnUse" x="-400" y="-40" width="2400" height="1080"><feGaussianBlur stdDeviation="${d}"/></filter>`).join('')}
+    <filter id="blur8" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
+  </defs>`;
 
-  const pine = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-1.500" y="-4" width="3" height="5" fill="#3a2619"/>
-    <path d="M-11-3 0-22l11 19Z" fill="#1d5a50"/><path d="M-8.500-14 0-31l8.500 17Z" fill="#23695c"/><path d="M-6-24 0-38l6 14Z" fill="#2a7868"/>
-    <path d="M-4.200-28.200 0-38l4.200 9.800q-4.200-2.600-8.400 0Z" fill="${SNOW}"/><path d="M-8.500-14l3.500-7q2 4 6 3.500" fill="none" stroke="${SNOW}" stroke-width="1.6" stroke-linecap="round" opacity=".85"/></g>`;
+  /* ---------- building kit (local coords, doorstep at 0,0) ---------- */
+  const BULBS = ['#e8637f', '#ffc66e', '#6fe0c0', '#9cc7f0'];
+  const win = (x, y, w, h, fr = '#3a2619') => `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 1.5}" ry="${h * 1.25}" fill="url(#lampG)"/>
+    <rect x="${x - 2.5}" y="${y - 2.5}" width="${w + 5}" height="${h + 5}" rx="2" fill="${fr}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#paneG)"/>
+    <path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="${fr}" stroke-width="1.6"/><rect x="${x - 4}" y="${y + h + 1.5}" width="${w + 8}" height="4" rx="2" fill="${SNOW}"/>`;
+  const door = (x, w, h, c) => `<ellipse cx="${x + w / 2}" cy="6" rx="${w * 1.5}" ry="8" fill="url(#lampG)"/><rect x="${x}" y="${-h}" width="${w}" height="${h}" rx="2" fill="${c}"/>
+    <rect x="${x + 3}" y="${-h + 3}" width="${w - 6}" height="7" rx="1" fill="${LAMP}"/><circle cx="${x + w - 4.5}" cy="${-h * .42}" r="1.6" fill="${LAMP}"/>`;
+  const wreath = (x, y) => `<circle cx="${x}" cy="${y}" r="6.500" fill="none" stroke="#2f7a5c" stroke-width="4"/><circle cx="${x}" cy="${y + 6.5}" r="2.200" fill="#e8637f"/>`;
 
-  const spot = s => `<g class="spot" data-id="${s.id}" tabindex="0" role="button" aria-label="${s.place}: ${s.concept}" transform="translate(${s.x} ${s.y}) scale(${s.s})">
-    <ellipse cx="${s.hit[0] + s.hit[2] / 2}" cy="2" rx="${s.hit[2] / 2 + 4}" ry="8" fill="url(#mound-${s.layer})"/>
-    <g class="art">${ART[s.id]}</g>
-    <ellipse class="ring" cx="${s.hit[0] + s.hit[2] / 2}" cy="3" rx="${s.hit[2] / 2 + 2}" ry="8"/>
-    <rect x="${s.hit[0]}" y="${s.hit[1]}" width="${s.hit[2]}" height="${s.hit[3]}" fill="transparent"/></g>`;
-  const layer = name => STOPS.filter(s => s.layer === name).map(spot).join('');
-
-  // deterministic sprinkle so the sky is the same on every visit
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let stars = '';
-  for (let i = 0; i < 46; i++) {
-    const x = 60 + rnd() * 480, y = 40 + rnd() * 230;
-    if ((x - 300) ** 2 + (y - 290) ** 2 > 245 ** 2) continue;
-    stars += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(.5 + rnd() * 1.1).toFixed(2)}" fill="#fff" opacity="${(.4 + rnd() * .6).toFixed(2)}"${i % 4 === 0 ? ` class="tw" style="animation-delay:-${(rnd() * 3).toFixed(1)}s"` : ''}/>`;
+  function house(o) {
+    const { w, h, c, rh = w * .4, d = w * .6 } = o, hw = w / 2, dx = d * .62, dy = -d * .28, ov = 8, sl = rh / hw;
+    const A = [0, -h - rh], eR = [hw + ov, f(-h + ov * sl)], eL = [-hw - ov, f(-h + ov * sl)];
+    let s = `<ellipse cx="${f(dx * .5)}" cy="5" rx="${f(hw + dx * .6 + 20)}" ry="14" fill="url(#shadowG)"/>`;
+    s += `<path d="M${hw} 0V${-h}l${f(dx)} ${f(dy)}V${f(dy)}Z" fill="${dark(c, .45)}"/>`;
+    (o.sideWin || []).forEach(t => { const x = hw + dx * t, y = -h * .74 + dy * t;
+      s += `<path d="M${f(x)} ${f(y)}l${f(dx * .22)} ${f(dy * .22)}v${f(h * .34)}l${f(-dx * .22)} ${f(-dy * .22)}Z" fill="#ffbf55"/>`; });
+    s += `<path d="M${A}L${eR}l${f(dx)} ${f(dy)}L${f(dx)} ${f(A[1] + dy)}Z" fill="url(#roofG)"/>`;
+    if (o.chimney) { const cx = f(eR[0] * .5 + dx * .5), cy = f((A[1] + eR[1]) / 2 + dy * .5);
+      s += (o.smoke ? `<g class="smoke" fill="#fff"><circle cx="${cx + 3}" cy="${cy - 36}" r="6" opacity=".4"/><circle cx="${cx + 8}" cy="${cy - 52}" r="8" opacity=".26"/><circle cx="${cx + 5}" cy="${cy - 71}" r="10" opacity=".14"/></g>` : '')
+        + `<rect x="${cx - 8}" y="${cy - 26}" width="16" height="28" fill="#8a4436"/><rect x="${cx + 2}" y="${cy - 26}" width="6" height="28" fill="#63302a"/><rect x="${cx - 11}" y="${cy - 31}" width="22" height="7" rx="3.500" fill="${SNOW}"/>`; }
+    s += `<path d="M${-hw} 0V${-h}L0 ${-h - rh}L${hw} ${-h}V0Z" fill="${c}"/>`;
+    s += `<path d="M${-hw} ${-h}L0 ${-h - rh}L${hw} ${-h}v10L0 ${-h - rh + 12}L${-hw} ${-h + 10}Z" fill="${INK}" opacity=".24"/>`;
+    if (o.logs) for (let y = -8; y > -h; y -= 9) s += `<path d="M${-hw} ${y}h${w}" stroke="${dark(c, .3)}" stroke-width="1.2"/>`;
+    s += o.front || '';
+    s += `<path d="M${eL}L${A}L${eR}" fill="none" stroke="${SH}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3.500)"/>
+      <path d="M${eL}L${A}L${eR}" fill="none" stroke="${SNOW}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (o.lights) for (let i = 0; i < 12; i++) { const t = (i + .5) / 12, L = t < .5, k = L ? t * 2 : (t - .5) * 2, P0 = L ? eL : A, P1 = L ? A : eR;
+      s += `<circle cx="${f(P0[0] + (P1[0] - P0[0]) * k)}" cy="${f(P0[1] + (P1[1] - P0[1]) * k + 12)}" r="2.800" fill="${BULBS[i % 4]}"${o.live && i % 3 === 0 ? ' class="tw"' : ''}/>`; }
+    s += `<ellipse cx="0" cy="2" rx="${hw + 14}" ry="6" fill="${SNOW}"/>` + (o.after || '');
+    return s;
   }
 
-  document.getElementById('scene').innerHTML = `
-    <defs>
-      <clipPath id="orb"><circle cx="300" cy="290" r="259"/></clipPath>
-      <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1c3c"/><stop offset=".55" stop-color="#1c4274"/><stop offset=".8" stop-color="#3f6a98"/></linearGradient>
-      <radialGradient id="moonG"><stop offset="0" stop-color="#fff6d6" stop-opacity=".55"/><stop offset="1" stop-color="#fff6d6" stop-opacity="0"/></radialGradient>
-      <radialGradient id="lampG"><stop offset="0" stop-color="#ffc66e" stop-opacity=".5"/><stop offset="1" stop-color="#ffc66e" stop-opacity="0"/></radialGradient>
-      <linearGradient id="beamG" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="190" y2="0"><stop offset="0" stop-color="#ffe2a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></linearGradient>
-      <linearGradient id="iceG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b76ad"/><stop offset="1" stop-color="#173b66"/></linearGradient>
-      <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3cdea"/><stop offset="1" stop-color="#8fb0d6"/></linearGradient>
-      <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3e4f7"/><stop offset="1" stop-color="#a9c5e6"/></linearGradient>
-      <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f7ff"/><stop offset="1" stop-color="#c9dcf2"/></linearGradient>
-      <radialGradient id="mound-back"><stop offset=".5" stop-color="#b9d2ed"/><stop offset="1" stop-color="#b3cdea" stop-opacity="0"/></radialGradient>
-      <radialGradient id="mound-mid"><stop offset=".5" stop-color="#d9e8f9"/><stop offset="1" stop-color="#d3e4f7" stop-opacity="0"/></radialGradient>
-      <radialGradient id="mound-front"><stop offset=".5" stop-color="#f4f9ff"/><stop offset="1" stop-color="#f1f7ff" stop-opacity="0"/></radialGradient>
-      <linearGradient id="woodG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b2a22"/><stop offset=".3" stop-color="#7a5540"/><stop offset=".6" stop-color="#5a3d2e"/><stop offset="1" stop-color="#2c1f19"/></linearGradient>
-      <linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#d9a24d"/><stop offset="1" stop-color="#ffd58a"/></linearGradient>
-      <filter id="blur14" x="-20%" y="-80%" width="140%" height="260%"><feGaussianBlur stdDeviation="14"/></filter>
-      <filter id="blur8" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="8"/></filter>
-    </defs>
-    <ellipse cx="300" cy="662" rx="230" ry="14" fill="#020812" opacity=".6" filter="url(#blur8)"/>
-    <g clip-path="url(#orb)">
-      <rect x="40" y="30" width="520" height="520" fill="url(#skyG)"/>
-      <path class="aur" d="M30 190Q170 80 300 150T580 100" fill="none" stroke="#6fe0c0" stroke-width="30" stroke-linecap="round" filter="url(#blur14)"/>
-      <path class="aur b" d="M40 140Q200 200 330 110T580 170" fill="none" stroke="#9a8cff" stroke-width="22" stroke-linecap="round" filter="url(#blur14)"/>
-      ${stars}
-      <circle cx="432" cy="118" r="52" fill="url(#moonG)"/><circle cx="432" cy="118" r="19" fill="#fff6d6"/><circle cx="426" cy="112" r="4" fill="#efe2b4"/><circle cx="438" cy="124" r="2.500" fill="#efe2b4"/>
-      <path d="M30 360l92-112 48 52 66-86 64 84 52-44 68 76 60-60 90 90Z" fill="#1f426f"/>
-      <g fill="#dbe9f9"><path d="M222 231l14-17 13 17-7-4-6 7-6-8Z"/><path d="M108 265l14-17 14 15-9-3-5 7-6-7Z"/><path d="M340 267l12-11 11 12-8-2-4 6-5-7Z"/><path d="M468 282l12-12 12 12-8-3-5 7-5-7Z"/></g>
-      <path d="M30 372Q110 338 200 356T370 352 580 356V560H30Z" fill="url(#hillBack)"/>
-      ${pine(196, 356, .8)}${pine(214, 362, .6)}${pine(368, 352, .75)}${pine(528, 366, .8)}${pine(60, 372, .7)}
-      ${layer('back')}
-      <path d="M30 452Q140 414 250 438T440 436 580 428V560H30Z" fill="url(#hillMid)"/>
-      ${pine(92, 438, 1)}${pine(244, 442, .85)}${pine(376, 446, .9)}${pine(516, 440, 1.050)}${pine(540, 448, .7)}
-      ${layer('mid')}
-      <path d="M30 512Q170 480 300 498T580 490V560H30Z" fill="url(#hillFront)"/>
-      ${pine(150, 506, 1.100)}${pine(316, 512, .9)}${pine(452, 504, 1.150)}
-      ${layer('front')}
-    </g>
-    <path d="M146 556h308l38 92q-192 26-384 0Z" fill="url(#woodG)"/>
-    <ellipse cx="300" cy="556" rx="154" ry="15" fill="#2c1f19"/><ellipse cx="300" cy="553" rx="150" ry="12" fill="#4a3328"/>
-    <path d="M119 622q181 24 362 0" fill="none" stroke="#d9a24d" stroke-width="2" opacity=".7"/>
-    <rect x="218" y="582" width="164" height="30" rx="5" fill="url(#brassG)"/>
-    <text x="300" y="602.500" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="15" letter-spacing="3.500" fill="#3b2a22">GENAI.LAND</text>`;
+  const cottage = (i, live) => { const c = ['#b04a3a', '#d9a03c', '#2f8a8f', '#4f74a3', '#e6d8bd', '#2f7a5c', '#8a4f78', '#7a5238'][i % 8];
+    const w = 92 + (i * 37 % 34), h = 52 + (i * 23 % 18), hw = w / 2, rh = w * .4, fr = dark(c, .6);
+    return house({ w, h, c, live, chimney: i % 2 === 0, smoke: live && i % 4 === 0, lights: i % 3 !== 2, sideWin: [.3, .68],
+      front: win(-hw + 11, -h + 13, 19, 22, fr) + win(hw - 30, -h + 13, 19, 22, fr) + door(-9, 18, 34, fr) + (i % 3 === 0 ? wreath(0, -h - 4) : `<circle cx="0" cy="${f(-h - rh * .36)}" r="6" fill="${LAMP}" stroke="${fr}" stroke-width="2"/>`) }); };
+
+  const pine = () => { let s = '<ellipse cx="4" cy="2" rx="30" ry="6" fill="url(#shadowG)"/><rect x="-3" y="-8" width="6" height="10" fill="#3a2619"/>';
+    for (let i = 0; i < 4; i++) { const w = 30 - i * 6, y = -8 - i * 17, g = ['#17493f', '#1d5a4c', '#23695a', '#2a7868'][i];
+      s += `<path d="M${-w} ${y}L0 ${y - 30}L${w} ${y}Z" fill="${g}"/><path d="M0 ${y - 30}L${w} ${y}H${w * .3}Z" fill="${INK}" opacity=".18"/>
+        <path d="M${f(-w * .52)} ${y - 14}L0 ${y - 30}L${f(w * .52)} ${y - 14}Q${f(w * .26)} ${y - 8} 0 ${y - 14}T${f(-w * .52)} ${y - 14}Z" fill="${SNOW}"/>`; }
+    return s; };
+  const PINE = pine();
+
+  const lampPost = () => `<ellipse cx="0" cy="4" rx="46" ry="12" fill="url(#lampG)"/><rect x="-2" y="-92" width="4" height="92" fill="#1b2c47"/><rect x="-5" y="-4" width="10" height="5" rx="1" fill="#1b2c47"/>
+    <circle cx="0" cy="-101" r="34" fill="url(#lampG)"/><rect x="-7" y="-110" width="14" height="18" rx="2" fill="url(#paneG)"/><path d="M-10-110 0-120l10 10Z" fill="#1b2c47"/><rect x="-8" y="-122" width="16" height="4" rx="2" fill="${SNOW}"/>`;
+
+  const snowman = () => `<ellipse cx="4" cy="2" rx="30" ry="7" fill="url(#shadowG)"/><circle cx="0" cy="-16" r="18" fill="${SNOW}"/><circle cx="0" cy="-42" r="13" fill="${SNOW}"/><circle cx="0" cy="-61" r="9.500" fill="${SNOW}"/>
+    <path d="M6-2A18 18 0 0 0 14-26 22 22 0 0 1 6-2Z" fill="${SH}"/><path d="M-11-52q11 6 22 0v5q-11 6-22 0Z" fill="#e8637f"/><path d="M7-49l6 14h-6Z" fill="#c2405c"/>
+    <rect x="-8" y="-82" width="16" height="13" rx="1" fill="#1b2c47"/><rect x="-12" y="-71" width="24" height="3.500" rx="1.500" fill="#1b2c47"/>
+    <path d="M1-61l12 3-12 1.500Z" fill="#ff9a3d"/><circle cx="-3.500" cy="-64" r="1.300" fill="${INK}"/><circle cx="3.500" cy="-64.500" r="1.300" fill="${INK}"/>
+    <path d="M-12-44l-16-12M12-44l17-9" stroke="#553a2a" stroke-width="2" stroke-linecap="round"/>`;
+
+  const bigTree = () => { let s = '<ellipse cx="6" cy="4" rx="90" ry="18" fill="url(#shadowG)"/><ellipse cx="0" cy="8" rx="110" ry="20" fill="url(#lampG)"/><rect x="-8" y="-16" width="16" height="20" fill="#3a2619"/>';
+    const orn = [];
+    for (let i = 0; i < 6; i++) { const w = 78 - i * 11.5, y = -14 - i * 32, g = mix('#144438', '#2c8571', i / 5);
+      s += `<path d="M${-w} ${y}L0 ${f(y - 62)}L${w} ${y}Q${w / 2} ${y + 9} 0 ${y}T${-w} ${y}Z" fill="${g}"/><path d="M0 ${f(y - 62)}L${w} ${y}Q${w * .8} ${y + 4} ${w * .5} ${y + 4}Z" fill="${INK}" opacity=".2"/>
+        <path d="M${f(-w * .9)} ${y - 5}Q${f(-w * .3)} ${y + 12} ${f(w * .2)} ${y - 2}T${f(w * .86)} ${y - 8}" fill="none" stroke="#ffe2a8" stroke-width="1.400" opacity=".8"/>
+        <path d="M${f(-w * .5)} ${f(y - 30)}L0 ${f(y - 62)}L${f(w * .5)} ${f(y - 30)}Q${f(w * .25)} ${f(y - 22)} 0 ${f(y - 30)}T${f(-w * .5)} ${f(y - 30)}Z" fill="${SNOW}" opacity=".95"/>`;
+      for (let k = 0; k < 5 - (i > 3); k++) { const t = (k + .5) / (5 - (i > 3)) * 1.7 - .85; orn.push([f(w * t), f(y - 3 + Math.abs(t) * -6 + (k % 2) * 7), BULBS[(i + k) % 4]]); } }
+    orn.forEach(([x, y, c], i) => { s += `<circle cx="${x}" cy="${y}" r="7" fill="${c}" opacity=".28"/><circle cx="${x}" cy="${y}" r="3.400" fill="${c}"${i % 2 ? ' class="tw" style="animation-delay:-' + (i % 5) * .5 + 's"' : ''}/>`; });
+    return s + `<circle cx="0" cy="-240" r="34" fill="url(#lampG)"/><path d="M0-262l5.500 14.500 15.500 1-12 10 4 15-13-8.500-13 8.500 4-15-12-10 15.500-1Z" fill="#ffe08a"/>`; };
+
+  const block = (x, y, w, label, c) => `<path d="M${x} ${y - 24}l8-6h${w}l-8 6Z" fill="${mix(c, '#ffffff', .45)}"/><path d="M${x + w} ${y - 24}l8-6v24l-8 6Z" fill="${dark(c, .35)}"/>
+    <rect x="${x}" y="${y - 24}" width="${w}" height="24" fill="${c}"/><text x="${x + w / 2}" y="${y - 7.5}" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="12.500" fill="${INK}">${label}</text>`;
+
+  const ART = {
+    tokens: live => house({ w: 122, h: 64, rh: 48, d: 84, c: '#b04a3a', chimney: true, smoke: live, lights: true, live, sideWin: [.3, .68],
+      front: win(-48, -50, 22, 26, '#4a2019') + win(26, -50, 22, 26, '#4a2019') + door(-12, 24, 40, '#4a2019') + wreath(0, -72)
+        + `<rect x="-22" y="-58" width="44" height="12" rx="2" fill="#4a2019"/><text x="0" y="-48.800" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="8.500" letter-spacing="1" fill="${LAMP}">TOKENS</text>`,
+      after: `<ellipse cx="128" cy="12" rx="62" ry="9" fill="url(#shadowG)"/>` + block(76, 12, 48, 'snow', '#6fe0c0') + block(126, 12, 34, 'fl', '#ffc66e') + block(92, -12, 40, 'ake', '#9cc7f0') + block(134, -12, 24, 's', '#e8637f') }),
+    context: live => house({ w: 176, h: 66, rh: 46, d: 78, c: '#7a5238', logs: true, chimney: true, smoke: live, sideWin: [.5],
+      front: `<ellipse cx="0" cy="-33" rx="110" ry="52" fill="url(#lampG)"/><rect x="-68" y="-57" width="136" height="46" rx="3" fill="#33210f"/><rect x="-64" y="-53" width="128" height="38" fill="url(#paneG)"/>
+        <path d="M-54-44h62M-54-36h96M-54-28h40M-54-20h76" stroke="#a8641c" stroke-width="2.600" stroke-linecap="round"/><path d="M-21-53v38M22-53v38" stroke="#33210f" stroke-width="2"/>
+        <rect x="-72" y="-12" width="144" height="5" rx="2.500" fill="${SNOW}"/><ellipse cx="0" cy="10" rx="96" ry="12" fill="url(#lampG)"/>` }),
+    prompts: live => house({ w: 114, h: 62, rh: 44, d: 74, c: '#2f8a8f', lights: true, live, sideWin: [.35, .7],
+      front: door(-42, 24, 40, '#17474f') + `<rect x="-50" y="-58" width="100" height="11" rx="2" fill="#17474f"/><text x="0" y="-49.300" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-size="8" letter-spacing="2" fill="#fdf6e3">POST</text>
+        <ellipse cx="18" cy="-26" rx="40" ry="26" fill="url(#lampG)"/><rect x="-6" y="-42" width="48" height="31" rx="2" fill="#fdf6e3"/><path d="M-6-42l24 18 24-18M-6-11l17-15M42-11l-17-15" fill="none" stroke="#c9a24d" stroke-width="1.800"/><circle cx="18" cy="-22" r="4" fill="#e8637f"/>`,
+      after: `<ellipse cx="92" cy="6" rx="22" ry="5" fill="url(#shadowG)"/><rect x="89" y="-34" width="5" height="38" fill="#553a2a"/><path d="M76-32v-14a8 8 0 0 1 8-8h16a8 8 0 0 1 8 8v14Z" fill="#e8637f"/><path d="M100-54a8 8 0 0 1 8 8v14h-9v-14a8 8 0 0 0-5-8Z" fill="#c2405c"/>
+        <path d="M77-49a8 8 0 0 1 7-5h16a8 8 0 0 1 7 5q-15-5-30 0Z" fill="${SNOW}"/><path d="M108-44v-20h12v8h-12" fill="#ffc66e" stroke="#ffc66e" stroke-width="2" stroke-linejoin="round"/>` }),
+    tools: () => house({ w: 112, h: 60, rh: 32, d: 96, c: '#4f74a3', sideWin: [.55],
+      front: `<ellipse cx="-12" cy="-22" rx="60" ry="40" fill="url(#lampG)"/><rect x="-44" y="-48" width="62" height="48" fill="#27405f"/><rect x="-40" y="-44" width="54" height="44" fill="url(#paneG)"/>
+        <g stroke="#33210f" stroke-linecap="round" fill="none"><path d="M-28-30v20" stroke-width="4"/><circle cx="-28" cy="-33" r="5" stroke-width="3"/><path d="M-12-28v18" stroke-width="3.600"/><path d="M4-36l-2 26" stroke-width="3.600"/></g>
+        <rect x="-21" y="-37" width="18" height="7.500" rx="2" fill="#33210f"/><path d="M-1-38h12l-3 12Z" fill="#33210f"/><path d="M-40-44h54" stroke="#33210f" stroke-width="2"/>
+        <ellipse cx="-12" cy="8" rx="52" ry="10" fill="url(#lampG)"/>` + win(28, -44, 18, 20, '#27405f'),
+      after: `<path d="M-74 0l14-58M-62 0l14-58M-70.500-14h12M-67-28h12M-63.500-42h12" stroke="#d9b98a" stroke-width="3" stroke-linecap="round" fill="none"/>` }),
+    retrieval: () => { let cols = ''; for (let i = 0; i < 6; i++) { const x = -72 + i * 27.5 + (i > 2 ? 6.5 : 0); cols += `<rect x="${x}" y="-66" width="10" height="60" fill="#f6f8fd"/><rect x="${x + 6}" y="-66" width="4" height="60" fill="#b7c4de"/>`; }
+      return house({ w: 176, h: 74, rh: 42, d: 116, c: '#c3cde2', sideWin: [.25, .5, .75],
+        front: `<ellipse cx="0" cy="-30" rx="70" ry="44" fill="url(#lampG)"/><path d="M-13-6v-34a13 13 0 0 1 26 0v34Z" fill="url(#paneG)"/><path d="M0-53v47" stroke="#8a6a2a" stroke-width="1.600"/>${cols}
+          <rect x="-84" y="-72" width="168" height="7" fill="#eef2fa"/><rect x="-92" y="-7" width="184" height="7" fill="#eef2fa"/><rect x="-98" y="-1" width="196" height="6" fill="#dbe3f2"/>
+          <circle cx="0" cy="-90" r="10" fill="${LAMP}" stroke="#8f9dba" stroke-width="2.500"/><path d="M-5-90h10M0-95v10" stroke="#8a6a2a" stroke-width="1.500"/><ellipse cx="0" cy="12" rx="70" ry="10" fill="url(#lampG)"/>` }); },
+    attention: () => `<g transform="translate(0 -204)"><g class="beam"><path d="M0 0 460-70V110Z" fill="url(#beamG)"/></g></g>
+      <ellipse cx="6" cy="4" rx="56" ry="12" fill="url(#shadowG)"/><ellipse cx="0" cy="2" rx="46" ry="10" fill="${SNOW}"/>
+      <path d="M-25 0-16-184H16l9 184Z" fill="url(#towerG)"/>
+      <path d="M-23-40-21-82H21l2 42Z" fill="#e8637f"/><path d="M-19.100-122-17.200-162H17.200l1.900 40Z" fill="#e8637f"/>
+      <path d="M6 0 5-184H16l9 184Z" fill="${INK}" opacity=".16"/>
+      <rect x="-4.500" y="-108" width="9" height="13" rx="4.500" fill="url(#paneG)"/><rect x="-4.500" y="-66" width="9" height="13" rx="4.500" fill="${INK}" opacity=".5"/>
+      <path d="M-7 0v-17a7 7 0 0 1 14 0v17Z" fill="#33506f"/>
+      <rect x="-22" y="-192" width="44" height="9" rx="2" fill="#27405f"/><path d="M-21-192v-11M-11-192v-11M0-192v-11M11-192v-11M21-192v-11M-22-203h44" stroke="#27405f" stroke-width="1.800"/>
+      <circle cx="0" cy="-206" r="42" fill="url(#lampG)"/><rect x="-13" y="-220" width="26" height="29" fill="url(#paneG)"/><path d="M-4.500-220v29M4.500-220v29" stroke="#8a6a2a" stroke-width="1.400"/>
+      <path d="M-18-220 0-244l18 24Z" fill="#27405f"/><path d="M-10-231 0-244l10 13q-10-4-20 0Z" fill="${SNOW}"/><circle cx="0" cy="-246" r="2.500" fill="#27405f"/>`,
+    agents: () => `<ellipse cx="6" cy="14" rx="142" ry="24" fill="none" stroke="#5f86bd" stroke-width="3.400" stroke-dasharray="2 10" stroke-linecap="round"/>
+      <ellipse cx="20" cy="6" rx="86" ry="14" fill="url(#shadowG)"/>
+      <g transform="translate(112 -2) scale(.6)"><path d="M0-74 52 0l46-21L46-95Z" fill="#1f6a70"/><path d="M-52 0 0-74 52 0Z" fill="#2f8a8f"/><path d="M-14 0 0-40l14 40Z" fill="#17474f"/><path d="M0-74l46-21" stroke="${SNOW}" stroke-width="7" stroke-linecap="round"/></g>
+      <path d="M0-76 54 0l48-22L48-98Z" fill="#c2752c"/><path d="M-54 0 0-76 54 0Z" fill="#f0a044"/><path d="M-54 0 0-76l8 11L-38 0Z" fill="#ffc17a" opacity=".5"/>
+      <ellipse cx="0" cy="-12" rx="36" ry="30" fill="url(#lampG)"/><path d="M-17 0 0-46l17 46Z" fill="url(#paneG)"/><path d="M0-46v46" stroke="#a8641c" stroke-width="1.500"/>
+      <path d="M0-76l48-22" stroke="${SNOW}" stroke-width="8" stroke-linecap="round"/><path d="M-9-63 0-76l9 13q-9-3-18 0Z" fill="${SNOW}"/>
+      <path d="M24-87v-36" stroke="#d9b98a" stroke-width="2.400"/><path d="M24-123l30 8-30 9Z" fill="#6fe0c0"/>
+      <ellipse cx="-96" cy="2" rx="50" ry="26" fill="url(#lampG)"/><path d="M-110 8l28-6M-110 2l28 6" stroke="#553a2a" stroke-width="5" stroke-linecap="round"/>
+      <path class="flame" d="M-96 4q-13-14 0-32q13 16 0 32Z" fill="#ffb24d"/><path class="flame" d="M-96 4q-6-8 0-17q6 9 0 17Z" fill="#fff0b8"/>`,
+    embeddings: () => { const cl = [['#6fe0c0', [[-92, -32], [-70, -24], [-84, -42], [-60, -40], [-74, -14], [-104, -20]]], ['#ffc66e', [[56, -22], [78, -30], [70, -12], [94, -18], [52, -38], [84, -42]]], ['#e8637f', [[-8, -50], [10, -44], [-2, -36], [22, -54]]]];
+      let s = `<ellipse cx="0" cy="-30" rx="158" ry="40" fill="${SH}"/><ellipse cx="0" cy="-33" rx="156" ry="37" fill="${SNOW}"/><ellipse cx="0" cy="-30" rx="143" ry="30" fill="url(#iceG)"/>
+        <path d="M-110-44q40-12 90-10M30-12q50 2 84-12" stroke="#fff" stroke-width="2" opacity=".28" fill="none" stroke-linecap="round"/>`;
+      cl.forEach(([c, pts]) => { s += `<path d="M${pts.map(p => p.join(' ')).join('L')}Z" fill="${c}" fill-opacity=".1" stroke="${c}" stroke-width="1" opacity=".75"/>`;
+        pts.forEach(([x, y], i) => { s += `<circle cx="${x}" cy="${y}" r="9" fill="${c}" opacity=".22"/><circle cx="${x}" cy="${y}" r="3.200" fill="${c}"${i % 2 ? ' class="tw"' : ''}/>`; }); });
+      return s + `<circle cx="16" cy="-18" r="2.600" fill="#fff"/><path d="M118-52l6-20M126-50l10-16M-132-40l-8-18" stroke="#8a6a2a" stroke-width="2" stroke-linecap="round"/>`; },
+  };
+  const church = () => house({ w: 86, h: 78, rh: 46, d: 120, c: '#e6d8bd', sideWin: [.2, .45, .7],
+    front: `<path d="M-9 0v-30a9 9 0 0 1 18 0v30Z" fill="#5a3d2e"/><circle cx="0" cy="-58" r="9" fill="url(#paneG)" stroke="#5a3d2e" stroke-width="2.500"/>`,
+    after: `<rect x="-17" y="-178" width="34" height="74" fill="#e6d8bd"/><rect x="5" y="-178" width="12" height="74" fill="#a99f8f"/><circle cx="0" cy="-150" r="20" fill="url(#lampG)"/><rect x="-6" y="-162" width="12" height="20" rx="6" fill="url(#paneG)"/>
+      <path d="M-21-176 0-244l21 68Z" fill="#33506f"/><path d="M-13-206 0-244l13 38q-13-6-26 0Z" fill="${SNOW}"/><path d="M-22-176h44" stroke="${SNOW}" stroke-width="6" stroke-linecap="round"/>` });
+
+  /* ---------- intro globe: a pocket-size preview of the village ---------- */
+  {
+    const at = (x, y, s, art) => `<g transform="translate(${x} ${y}) scale(${s})">${art}</g>`;
+    let stars = '';
+    for (let i = 0; i < 46; i++) { const x = 60 + rnd() * 480, y = 40 + rnd() * 230; if ((x - 300) ** 2 + (y - 290) ** 2 > 245 ** 2) continue;
+      stars += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(.5 + rnd() * 1.1)}" fill="#fff" opacity="${f(.4 + rnd() * .6)}"/>`; }
+    $('scene').innerHTML = `
+      <defs><clipPath id="orb"><circle cx="300" cy="290" r="259"/></clipPath>
+        <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1c3c"/><stop offset=".55" stop-color="#1c4274"/><stop offset=".8" stop-color="#4674a8"/></linearGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3cdea"/><stop offset="1" stop-color="#8fb0d6"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3e4f7"/><stop offset="1" stop-color="#a9c5e6"/></linearGradient>
+        <linearGradient id="h3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1f7ff"/><stop offset="1" stop-color="#c9dcf2"/></linearGradient></defs>
+      <ellipse cx="300" cy="662" rx="230" ry="14" fill="#020812" opacity=".6" filter="url(#blur8)"/>
+      <g clip-path="url(#orb)">
+        <rect x="40" y="30" width="520" height="520" fill="url(#gSky)"/>
+        <path d="M30 190Q170 80 300 150T580 100" fill="none" stroke="#6fe0c0" stroke-width="30" stroke-linecap="round" opacity=".4" filter="url(#blur14)"/>
+        <path d="M40 140Q200 200 330 110T580 170" fill="none" stroke="#9a8cff" stroke-width="22" stroke-linecap="round" opacity=".35" filter="url(#blur14)"/>
+        ${stars}<circle cx="432" cy="118" r="52" fill="url(#moonG)"/><circle cx="432" cy="118" r="19" fill="#fff6d6"/>
+        <path d="M30 360l92-112 48 52 66-86 64 84 52-44 68 76 60-60 90 90Z" fill="#1f426f"/>
+        <g fill="#dbe9f9"><path d="M222 231l14-17 13 17-7-4-6 7-6-8Z"/><path d="M108 265l14-17 14 15-9-3-5 7-6-7Z"/><path d="M468 282l12-12 12 12-8-3-5 7-5-7Z"/></g>
+        <path d="M30 372Q110 338 200 356T370 352 580 356V560H30Z" fill="url(#h1)"/>
+        ${at(196, 358, .34, PINE)}${at(368, 354, .32, PINE)}${at(528, 368, .34, PINE)}${at(62, 374, .3, PINE)}
+        ${at(118, 360, .4, ART.attention())}${at(286, 356, .32, ART.retrieval())}${at(452, 362, .3, ART.agents())}
+        <path d="M30 452Q140 414 250 438T440 436 580 428V560H30Z" fill="url(#h2)"/>
+        ${at(92, 440, .42, PINE)}${at(244, 446, .36, PINE)}${at(376, 448, .38, PINE)}${at(530, 444, .44, PINE)}
+        ${at(160, 440, .4, ART.tokens())}${at(310, 446, .36, ART.context())}${at(448, 444, .42, ART.tools())}
+        <path d="M30 512Q170 480 300 498T580 490V560H30Z" fill="url(#h3)"/>
+        ${at(150, 510, .46, PINE)}${at(322, 518, .38, PINE)}${at(462, 508, .48, PINE)}
+        ${at(236, 520, .3, ART.embeddings())}${at(388, 512, .4, ART.prompts())}
+      </g>
+      <path d="M146 556h308l38 92q-192 26-384 0Z" fill="url(#woodG)"/>
+      <ellipse cx="300" cy="556" rx="154" ry="15" fill="#2c1f19"/><ellipse cx="300" cy="553" rx="150" ry="12" fill="#4a3328"/>
+      <path d="M119 622q181 24 362 0" fill="none" stroke="#d9a24d" stroke-width="2" opacity=".7"/>
+      <rect x="218" y="582" width="164" height="30" rx="5" fill="url(#brassG)"/>
+      <text x="300" y="602.500" text-anchor="middle" font-family="DM Mono, ui-monospace, monospace" font-weight="500" font-size="15" letter-spacing="3.500" fill="#3b2a22">GENAI.LAND</text>`;
+  }
+
+  /* ---------- the village: rows of terrain, far to near ---------- */
+  const soften = (id, html) => { $('L-' + id).innerHTML = `<g filter="url(#dof-${id})">${html}</g>`; };
+  const ROWS = {
+    far:   { y: 462, amp: 9,  fq: .0042, p: 1.1, sink: 8,  c: ['#7391c4', '#5a7bb0'] },
+    back:  { y: 506, amp: 7,  fq: .0050, p: .4,  sink: 24, c: ['#b4cbea', '#7f9fcd'] },
+    mid:   { y: 628, amp: 9,  fq: .0038, p: 2.2, sink: 34, c: ['#d3e3f6', '#9bb8de'] },
+    near:  { y: 748, amp: 9,  fq: .0045, p: 4.0, sink: 42, c: ['#e9f2fd', '#b3cbe9'] },
+    front: { y: 866, amp: 12, fq: .0035, p: 5.1, sink: 70, c: ['#f7fbff', '#c6d9f0'] },
+  };
+  const hillY = (r, x) => r.y + r.amp * Math.sin(x * r.fq + r.p) + r.amp * .45 * Math.sin(x * r.fq * 2.3 + r.p * 2);
+  const hill = (name) => { const r = ROWS[name]; let d = `M-400 1000V${f(hillY(r, -400))}`; for (let x = -380; x <= 2000; x += 20) d += `L${x} ${f(hillY(r, x))}`;
+    return `<linearGradient id="hg-${name}" gradientUnits="userSpaceOnUse" x1="0" y1="${r.y - 12}" x2="0" y2="${r.y + 150}"><stop offset="0" stop-color="${r.c[0]}"/><stop offset="1" stop-color="${r.c[1]}"/></linearGradient><path d="${d}V1000Z" fill="url(#hg-${name})"/>`; };
+  const put = (name, x, s, art, sink = 0) => { const r = ROWS[name]; return `<g transform="translate(${x} ${f(hillY(r, x) + r.sink + sink)}) scale(${s})">${art}</g>`; };
+  const spot = st => { const r = ROWS[st.row], b = BOX[st.id]; st.y = hillY(r, st.x) + r.sink;
+    return `<g class="spot" data-id="${st.id}" transform="translate(${st.x} ${f(st.y)}) scale(${st.s})"><g class="art">${ART[st.id](true)}</g><rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="transparent"/></g>`; };
+  const spots = row => STOPS.filter(s => s.row === row).map(spot).join('');
+  const pines = (row, list, s) => list.map((x, i) => put(row, x, s * (.82 + (i * 7 % 5) * .09), PINE, -6)).join('');
+  const strand = (x0, x1, y, sag) => { let s = `<path d="M${x0} ${y}Q${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" stroke="#1b2c47" stroke-width="1.300"/>`;
+    const n = Math.round((x1 - x0) / 24); for (let i = 1; i < n; i++) { const t = i / n, yy = y + sag * 4 * t * (1 - t) * .5 * 2 * .5 * 2;
+      s += `<circle cx="${f(x0 + (x1 - x0) * t)}" cy="${f(yy + 4)}" r="7" fill="${BULBS[i % 4]}" opacity=".25"/><circle cx="${f(x0 + (x1 - x0) * t)}" cy="${f(yy + 4)}" r="3" fill="${BULBS[i % 4]}"${i % 3 === 0 ? ' class="tw"' : ''}/>`; }
+    return s; };
+
+  { // sky
+    let stars = ''; for (let i = 0; i < 150; i++) stars += `<circle cx="${f(-400 + rnd() * 2400)}" cy="${f(rnd() * 400)}" r="${f(.6 + rnd() * 1.5)}" fill="#fff" opacity="${f(.3 + rnd() * .7)}"${i % 6 === 0 ? ` class="tw" style="animation-delay:-${f(rnd() * 3)}s"` : ''}/>`;
+    $('L-sky').innerHTML = `<rect x="-400" y="-10" width="2400" height="1010" fill="url(#skyG)"/><ellipse cx="800" cy="500" rx="1300" ry="130" fill="url(#duskG)"/>
+      <path class="aur" d="M-300 250Q200 40 760 170T1900 90" fill="none" stroke="#6fe0c0" stroke-width="70" stroke-linecap="round" filter="url(#blur14)"/>
+      <path class="aur b" d="M-200 150Q400 270 900 110T1900 230" fill="none" stroke="#9a8cff" stroke-width="50" stroke-linecap="round" filter="url(#blur14)"/>
+      ${stars}<circle cx="1250" cy="150" r="96" fill="url(#moonG)"/><circle cx="1250" cy="150" r="34" fill="#fff6d6"/><circle cx="1240" cy="140" r="7" fill="#efe2b4"/><circle cx="1262" cy="162" r="4.500" fill="#efe2b4"/>`;
+    // mountains
+    const pk = [[-300, 330], [-80, 250], [130, 310], [330, 215], [560, 300], [760, 240], [960, 318], [1150, 228], [1380, 300], [1560, 250], [1800, 320], [2000, 270]];
+    let m = 'M-400 520', caps = ''; pk.forEach(([x, y], i) => { m += `L${x - 110} ${y + 150}L${x} ${y}`; caps += `<path d="M${x - 30} ${y + 41}L${x} ${y}l30 41-14-9-10 16-12-18Z" fill="#dbe9f9"/>`; });
+    soften('mtn', `<linearGradient id="mtG" gradientUnits="userSpaceOnUse" x1="0" y1="220" x2="0" y2="500"><stop offset="0" stop-color="#2c5590"/><stop offset="1" stop-color="#5279b4"/></linearGradient><path d="${m}L2000 520Z" fill="url(#mtG)"/>${caps}`);
+    // far ridge: a distant hamlet, out of focus
+    let far = hill('far'); for (let x = -360; x < 2000; x += 46 + (x * 7 % 30 + 30) % 30) far += put('far', x, .34 + ((x * 13) % 10 + 10) % 10 * .012, PINE, -6);
+    [-150, 120, 470, 690, 1010, 1210, 1540, 1830].forEach((x, i) => { far += put('far', x, .3, cottage(i + 3), -2); });
+    soften('far', far);
+    // back row
+    $('L-back').innerHTML = hill('back') + pines('back', [-320, -250, 20, 150, 330, 470, 640, 880, 1040, 1160, 1420, 1600, 1680, 1900], .55)
+      + [[-170, 5], [70, 1], [420, 6], [960, 2], [1110, 4], [1500, 0], [1760, 3]].map(([x, i]) => put('back', x, .6, cottage(i, true))).join('')
+      + put('back', 560, .62, church()) + spots('back');
+    // mid row: the sharp heart of the town
+    $('L-mid').innerHTML = hill('mid') + pines('mid', [-340, -40, 210, 500, 720, 990, 1290, 1600, 1890], .9)
+      + [[-200, 2], [110, 7], [610, 4], [1290, 3, .8], [1740, 1]].map(([x, i, s]) => put('mid', x, s || .93, cottage(i, true))).join('')
+      + put('mid', 520, .9, lampPost(), 14) + put('mid', 740, .9, lampPost(), 14) + put('mid', 965, .9, lampPost(), 14) + put('mid', 1250, .9, lampPost(), 30)
+      + `<g transform="translate(0 ${f(hillY(ROWS.mid, 630) + 48 - 100)})">${strand(520, 740, 0, 14)}</g>`
+      + put('mid', 850, .95, bigTree(), 6) + spots('mid');
+    // near row
+    $('L-near').innerHTML = hill('near') + pines('near', [-300, -90, 250, 330, 1230, 1330, 1640, 1960], 1.25)
+      + [[40, 0], [1500, 6], [1800, 5], [-250, 3]].map(([x, i]) => put('near', x, 1.15, cottage(i, true))).join('')
+      + put('near', 800, 1.05, snowman(), 4) + put('near', 1180, 1.05, lampPost(), 8) + put('near', 380, 1.05, lampPost(), 10) + spots('near');
+    // front row and foreground: close to the lens, so soft
+    soften('front', hill('front') + pines('front', [-330, -200, 330, 470, 700, 900, 1100, 1300, 1700, 1940], 1.7)
+      + [[-80, 1], [150, 4], [1480, 7], [1820, 2]].map(([x, i]) => put('front', x, 1.7, cottage(i))).join(''));
+    soften('fg', `<path d="M-400 1000V960Q200 900 800 950T2000 930V1000Z" fill="#f7fbff"/>
+      <g transform="translate(-140 1060) scale(4.6)">${PINE}</g><g transform="translate(1730 1090) scale(5.2)">${PINE}</g><g transform="translate(330 1120) scale(3)">${PINE}</g>
+      ${[[-330, 150, 0], [-250, 205, 1], [-160, 240, 2], [-60, 255, 3], [40, 250, 0], [1560, 230, 1], [1660, 262, 2], [1770, 262, 3], [1880, 235, 0], [1970, 190, 1]].map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="17" fill="${BULBS[i]}" opacity=".8"/>`).join('')}`);
+  }
+
+  /* ---------- the title: giant letters standing on the far ridge, behind the town ---------- */
+  const village = $('village');
+  let U = 1, W = 0, H = 0, PAN = 0;
+  function buildTitle() {
+    const visW = W / U, two = visW < 1000, size = two ? Math.min(205, visW * .3) : Math.min(238, visW * .152), k = size / 230, base = two ? 446 : 480;
+    const lines = two ? [['GenAI', base - size * .84], ['Land', base]] : [['GenAI Land', base]];
+    const top = lines[0][1] - size * .75;
+    const txt = (dx, dy, fill, extra = '') => lines.map(([t, y]) => `<text x="${f(800 + dx)}" y="${f(y + dy)}" fill="${fill}" ${extra}>${t}</text>`).join('');
+    let s = `<linearGradient id="faceG" gradientUnits="userSpaceOnUse" x1="0" y1="${f(top)}" x2="0" y2="${base}"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#fff3d6"/><stop offset="1" stop-color="#ffc56b"/></linearGradient>
+      <ellipse cx="800" cy="${f((top + base) / 2 + 30)}" rx="${f(two ? size * 2.6 : size * 3.6)}" ry="${f((base - top) * .9)}" fill="url(#lampG)" opacity=".75"/>
+      <g class="rise" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-weight="800" font-size="${f(size)}" letter-spacing="${f(-size * .012)}" style="font-variation-settings:'SOFT' 100,'WONK' 0,'opsz' 144">`;
+    for (let i = 16; i >= 1; i--) s += txt(i * 1.5 * k, -i * .8 * k, mix('#d04a68', '#5a1c38', i / 16));
+    s += txt(.5 * k, -5.5 * k, '#ffffff') + txt(0, 0, 'url(#faceG)') + '</g>';
+    soften('title', s);
+  }
+
+  /* ---------- pins: the clickable name tags ---------- */
+  const pinEls = {};
+  STOPS.forEach(s => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pin'; b.dataset.id = s.id; b.textContent = s.place;
+    b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${s.place}: ${s.concept}`);
+    b.style.left = `calc(var(--u) * ${f(s.x + 400)}px)`; b.style.top = `calc(var(--u) * ${f(s.y - s.top * s.s - 14)}px)`;
+    $('P-' + s.row).appendChild(b); pinEls[s.id] = b; });
+
+  /* ---------- camera and parallax ---------- */
+  const LAYERS = [['L-sky', .04, .06], ['L-mtn', .1, .12], ['L-title', .17, .2], ['L-far', .22, .26], ['L-back', .62, .7], ['P-back', .62, .7],
+    ['L-mid', 1, 1], ['P-mid', 1, 1], ['L-near', 1.22, 1.5], ['P-near', 1.22, 1.5], ['L-front', 1.4, 2.1], ['L-fg', 1.6, 3]].map(([id, fp, fm]) => ({ el: $(id), fp, fm }));
+  const FAC = { back: [.62, .7], mid: [1, 1], near: [1.22, 1.5] }, AMP = 34;
+  let cam = 0, camT = 0, camY = 0, camYT = 0, touched = false;
+
+  class Field {
+    constructor(cv, o) { this.cv = cv; this.ctx = cv.getContext('2d'); this.o = o; this.p = [];
+      if (o.soft) { const sp = this.sprite = document.createElement('canvas'); sp.width = sp.height = 64; const g = sp.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, 'rgba(255,255,255,.95)'); gr.addColorStop(.45, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); } }
+    resize() { const d = Math.min(devicePixelRatio || 1, 1.5); this.d = d; this.cv.width = Math.round(W * d); this.cv.height = Math.round(H * d);
+      const n = Math.round(this.o.n * Math.min(1.4, Math.max(.45, W * H / 1e6))); this.p = [];
+      for (let i = 0; i < n; i++) this.p.push({ x: Math.random() * W, y: Math.random() * H, r: this.o.r[0] + Math.random() * (this.o.r[1] - this.o.r[0]), ph: Math.random() * 6.28, z: .6 + Math.random() * .8 }); }
+    draw(k) { const { ctx, o } = this, span = W + 80; ctx.setTransform(this.d, 0, 0, this.d, 0, 0); ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#fff';
+      for (const p of this.p) { p.y += o.v * p.z * (.5 + p.r / o.r[1]) * k; p.ph += .012 * k; if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
+        const x = (((p.x + Math.sin(p.ph) * o.sway - cam * o.shift * p.z * U) % span) + span) % span - 40;
+        ctx.globalAlpha = o.a * (.55 + .45 * p.z / 1.4);
+        if (o.soft) ctx.drawImage(this.sprite, x - p.r, p.y - p.r, p.r * 2, p.r * 2); else { ctx.beginPath(); ctx.arc(x, p.y, p.r, 0, 6.2832); ctx.fill(); } } }
+  }
+  const FIELDS = [new Field($('snowFar'), { n: 130, r: [.6, 1.7], v: .55, sway: 10, shift: 30, a: .8 }),
+    new Field($('snowMid'), { n: 80, r: [1.4, 3.2], v: 1, sway: 18, shift: 70, a: .9 }),
+    new Field($('snowNear'), { n: 26, r: [9, 30], v: 1.9, sway: 30, shift: 190, soft: true, a: .5 })];
+
+  function layout() {
+    W = village.clientWidth; H = village.clientHeight; if (!W) return;
+    U = Math.max(H / 900, Math.min(W / 1600, H / 780)); village.style.setProperty('--u', U.toFixed(4));
+    PAN = Math.max(0, (1600 * U - W) / 2) / U;
+    buildTitle(); FIELDS.forEach(fl => fl.resize()); render(1); positionLift();
+  }
+  function render(k) {
+    for (const L of LAYERS) L.el.style.transform = `translate3d(${(-cam * (PAN * L.fp + AMP * L.fm) * U).toFixed(2)}px,${(-camY * 9 * L.fm * U).toFixed(2)}px,0)`;
+    FIELDS.forEach(fl => fl.draw(k));
+  }
+  let vRun = false, vLast = 0, vVisible = true, entered = false;
+  function vFrame(t) {
+    if (!vRun) return; const k = Math.min(2.5, (t - vLast) / 16.7 || 1); vLast = t;
+    if (!touched) camT = Math.sin(t / 3800) * (PAN > 60 ? .16 : .55);
+    cam += (camT - cam) * Math.min(1, .055 * k); camY += (camYT - camY) * Math.min(1, .055 * k);
+    render(k); requestAnimationFrame(vFrame);
+  }
+  const vSync = () => { const want = entered && !reduce && vVisible && !document.hidden;
+    if (want && !vRun) { vRun = true; vLast = performance.now(); requestAnimationFrame(vFrame); } else if (!want) vRun = false; };
+  new ResizeObserver(layout).observe(village);
+  new IntersectionObserver(es => { vVisible = es[0].isIntersecting; vSync(); }).observe(village);
+  document.addEventListener('visibilitychange', () => { vSync(); gSync(); });
+
+  let vDown = null, vDragged = false;
+  village.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse' && vDown === null) { const r = village.getBoundingClientRect(); touched = true;
+      camT = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - .5) * 2)); camYT = ((e.clientY - r.top) / r.height - .5) * 2; }
+  });
+  village.addEventListener('pointerdown', e => { if (e.target.closest('.note, .hud, .hint')) return; vDown = { x: e.clientX, c: camT }; vDragged = false; });
+  addEventListener('pointermove', e => { if (!vDown) return; const dx = e.clientX - vDown.x; if (Math.abs(dx) > 6) { vDragged = true; touched = true; }
+    if (vDragged) { camT = Math.max(-1, Math.min(1, vDown.c - dx / ((PAN + AMP) * U))); if (reduce) { cam = camT; render(0); } } });
+  const vUp = () => { if (vDown) { vDown = null; setTimeout(() => { vDragged = false; }, 0); } };
+  addEventListener('pointerup', vUp); addEventListener('pointercancel', vUp);
 
   /* ---------- selection ---------- */
-  const $ = id => document.getElementById(id);
-  const stage = $('stage'), tag = $('tag'), tagHover = $('tagHover'), trailList = $('trailList');
-  let current = 0;
-
-  STOPS.forEach((s, i) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<button type="button" data-id="${s.id}"><span class="puck"><svg viewBox="-54 -98 108 106" aria-hidden="true">${ART[s.id]}</svg></span>
+  const note = $('note'), trailList = $('trailList'), lift = $('lift');
+  let current = -1;
+  STOPS.forEach((s, i) => { const b = BOX[s.id], side = Math.max(b[2], b[3]) + 16, li = document.createElement('li');
+    li.innerHTML = `<button type="button" data-id="${s.id}"><span class="puck"><svg viewBox="${f(b[0] + b[2] / 2 - side / 2)} ${f(b[1] + b[3] / 2 - side / 2 - 6)} ${side} ${side}" aria-hidden="true">${ART[s.id]()}</svg></span>
       <span class="n">STOP ${i + 1}</span><span class="place"></span><span class="what"></span></button>`;
-    li.querySelector('.place').textContent = s.place;
-    li.querySelector('.what').textContent = s.concept;
-    trailList.appendChild(li);
-  });
+    li.querySelector('.place').textContent = s.place; li.querySelector('.what').textContent = s.concept; trailList.appendChild(li); });
 
-  const place = (el, s) => { el.style.left = (s.x / 600 * 100) + '%'; el.style.top = ((s.y - s.h * s.s - 8) / 680 * 100) + '%'; el.textContent = s.place; };
-
+  function positionLift() {
+    const s = STOPS[current]; let y = 0;
+    if (s && !note.hidden && W <= 640) y = Math.min(H * .5, Math.max(0, (s.y - s.top * s.s) * U - (900 * U - H) - H * .2));
+    lift.style.transform = y ? `translateY(${-y.toFixed(0)}px)` : '';
+  }
   function select(i, opts = {}) {
-    current = (i + STOPS.length) % STOPS.length;
-    const s = STOPS[current];
+    current = (i + STOPS.length) % STOPS.length; const s = STOPS[current];
     $('nCount').textContent = `Stop ${current + 1} of ${STOPS.length}`;
     $('nPlace').textContent = s.place; $('nConcept').textContent = s.concept;
     $('nLead').textContent = s.lead; $('nBody').textContent = s.body; $('nLook').textContent = s.look;
     $('nTerms').replaceChildren(...s.terms.map(t => Object.assign(document.createElement('li'), { textContent: t })));
     document.querySelectorAll('.spot').forEach(g => g.classList.toggle('is-active', g.dataset.id === s.id));
+    Object.values(pinEls).forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
     trailList.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', b.dataset.id === s.id));
-    place(tag, s);
+    const [fp, fm] = FAC[s.row];
+    if (PAN > 60) { touched = true; camT = Math.max(-1, Math.min(1, (s.x - 800) / (PAN * fp + AMP * fm))); if (reduce) { cam = camT; render(0); } }
+    const sx = W / 2 + ((s.x - 800) - camT * (PAN * fp + AMP * fm)) * U;
+    note.classList.toggle('left', sx > W * .55); note.hidden = false; note.scrollTop = 0; village.classList.add('has-note'); positionLift();
     if (opts.hash) { try { history.replaceState(null, '', '#' + s.id); } catch (e) {} }
-    if (opts.scroll) $('globe').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    if (opts.scroll) village.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   }
   const indexOf = id => STOPS.findIndex(s => s.id === id);
-
-  let dragged = false;
-  document.querySelectorAll('.spot').forEach(g => {
-    const go = () => { if (!dragged) select(indexOf(g.dataset.id), { hash: true }); };
-    g.addEventListener('click', go);
-    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-    const show = () => { const s = byId[g.dataset.id]; if (STOPS[current] === s) return; place(tagHover, s); tagHover.hidden = false; };
-    const hide = () => { tagHover.hidden = true; };
-    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') show(); });
-    g.addEventListener('pointerleave', hide); g.addEventListener('focus', show); g.addEventListener('blur', hide);
-  });
+  village.addEventListener('click', e => { const t = e.target.closest('.spot, .pin'); if (t && !vDragged) select(indexOf(t.dataset.id), { hash: true }); });
+  Object.values(pinEls).forEach(b => b.addEventListener('focus', () => { if (PAN > 60 && b.matches(':focus-visible')) { const s = STOPS[indexOf(b.dataset.id)], [fp, fm] = FAC[s.row]; touched = true; camT = Math.max(-1, Math.min(1, (s.x - 800) / (PAN * fp + AMP * fm))); } }));
   trailList.addEventListener('click', e => { const b = e.target.closest('button'); if (b) select(indexOf(b.dataset.id), { hash: true, scroll: true }); });
   $('prev').addEventListener('click', () => select(current - 1, { hash: true }));
   $('next').addEventListener('click', () => select(current + 1, { hash: true }));
-  const fromHash = () => { const i = indexOf(location.hash.slice(1)); if (i >= 0) select(i); return i >= 0; };
-  addEventListener('hashchange', fromHash);
-  if (!fromHash()) select(0);
+  $('closeNote').addEventListener('click', () => { note.hidden = true; village.classList.remove('has-note'); current = -1; positionLift();
+    document.querySelectorAll('.spot').forEach(g => g.classList.remove('is-active')); Object.values(pinEls).forEach(b => b.setAttribute('aria-pressed', 'false'));
+    trailList.querySelectorAll('button').forEach(b => b.removeAttribute('aria-current')); });
 
-  /* ---------- snow ---------- */
-  const cv = $('snow'), ctx = cv.getContext('2d'), tilt = $('tilt');
-  const CX = 300, CY = 290, R = 254, N = 230;
-  let scale = 1, flakes = [];
-  const spawn = (p, anywhere) => {
-    const dx = (Math.random() * 2 - 1) * R * .97, half = Math.sqrt(R * R - dx * dx);
+  /* ---------- intro: globe snow, shake, dive ---------- */
+  const intro = $('intro'), stage = $('stage'), tilt = $('tilt'), flash = $('flash'), main = $('main');
+  const cv = $('snow'), ctx = cv.getContext('2d'), CX = 300, CY = 290, R = 254, N = 240;
+  let gScale = 1; const flakes = [];
+  const spawn = (p, anywhere) => { const dx = (Math.random() * 2 - 1) * R * .97, half = Math.sqrt(R * R - dx * dx);
     p.x = CX + dx; p.y = anywhere ? CY - half + Math.random() * half * 2 : CY - half + 2;
-    p.r = .7 + Math.random() * Math.random() * 2.6; p.fall = .28 + p.r * .2; p.vx = 0; p.vy = p.fall;
-    p.ph = Math.random() * 6.28; p.floor = 505 + Math.random() * 40; return p;
-  };
+    p.r = .7 + Math.random() * Math.random() * 2.6; p.fall = .28 + p.r * .2; p.vx = 0; p.vy = p.fall; p.ph = Math.random() * 6.28; p.floor = 505 + Math.random() * 40; return p; };
   for (let i = 0; i < N; i++) flakes.push(spawn({}, true));
-
-  function resize() {
-    const w = stage.clientWidth, dpr = Math.min(devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * dpr); cv.height = Math.round(w * 680 / 600 * dpr); scale = cv.width / 600; draw();
-  }
-  function draw() {
-    ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.clearRect(0, 0, 600, 680); ctx.fillStyle = '#fff';
-    for (const p of flakes) { ctx.globalAlpha = Math.min(1, .45 + p.r * .2); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); }
-  }
-  function step(k) {
-    for (const p of flakes) {
-      p.ph += .02 * k;
-      p.vx = p.vx * .97 + Math.sin(p.ph) * .006; p.vy = p.vy * .97 + p.fall * .03;
-      p.x += p.vx * k; p.y += p.vy * k;
+  function gDraw() { ctx.setTransform(gScale, 0, 0, gScale, 0, 0); ctx.clearRect(0, 0, 600, 680); ctx.fillStyle = '#fff';
+    for (const p of flakes) { ctx.globalAlpha = Math.min(1, .45 + p.r * .2); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832); ctx.fill(); } }
+  function gResize() { const w = stage.clientWidth; if (!w) return; const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * d); cv.height = Math.round(w * 680 / 600 * d); gScale = cv.width / 600; gDraw(); }
+  function gStep(k) { for (const p of flakes) { p.ph += .02 * k; p.vx = p.vx * .97 + Math.sin(p.ph) * .006; p.vy = p.vy * .97 + p.fall * .03; p.x += p.vx * k; p.y += p.vy * k;
       const dx = p.x - CX, dy = p.y - CY, d2 = dx * dx + dy * dy, sp = Math.hypot(p.vx, p.vy);
-      if (d2 > R * R) {
-        if (sp > 1.4 || dy < 0) { // bounce off the glass
-          const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, dot = p.vx * nx + p.vy * ny;
-          if (dot > 0) { p.vx -= 1.7 * dot * nx; p.vy -= 1.7 * dot * ny; }
-          p.x = CX + nx * (R - 1); p.y = CY + ny * (R - 1);
-        } else spawn(p);
-      } else if (sp < 1.4 && p.y > p.floor) spawn(p);
-    }
-  }
-  function shake(power, dir = 0) {
-    const spin = Math.random() < .5 ? -1 : 1;
-    for (const p of flakes) {
-      const dx = (p.x - CX) / R, dy = (p.y - CY) / R, m = power * (.4 + Math.random() * .9);
-      p.vx += (Math.random() - .5) * m + dir * m * .6 - dy * m * .7 * spin;
-      p.vy += -Math.random() * m * .7 + dx * m * .7 * spin;
-    }
-    if (reduce) { flakes.forEach(p => spawn(p, true)); draw(); }
-  }
+      if (d2 > R * R) { if (sp > 1.4 || dy < 0) { const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, dot = p.vx * nx + p.vy * ny;
+          if (dot > 0) { p.vx -= 1.7 * dot * nx; p.vy -= 1.7 * dot * ny; } p.x = CX + nx * (R - 1); p.y = CY + ny * (R - 1); } else spawn(p); }
+      else if (sp < 1.4 && p.y > p.floor) spawn(p); } }
+  function shake(power, dir = 0) { const spin = Math.random() < .5 ? -1 : 1;
+    for (const p of flakes) { const dx = (p.x - CX) / R, dy = (p.y - CY) / R, m = power * (.4 + Math.random() * .9);
+      p.vx += (Math.random() - .5) * m + dir * m * .6 - dy * m * .7 * spin; p.vy += -Math.random() * m * .7 + dx * m * .7 * spin; } }
+  let gRun = false, gLast = 0;
+  function gFrame(t) { if (!gRun) return; const k = Math.min(2.5, (t - gLast) / 16.7 || 1); gLast = t; gStep(k); gDraw(); requestAnimationFrame(gFrame); }
+  function gSync() { const want = !intro.hidden && !reduce && !document.hidden;
+    if (want && !gRun) { gRun = true; gLast = performance.now(); requestAnimationFrame(gFrame); } else if (!want) gRun = false; }
+  new ResizeObserver(gResize).observe(stage);
 
-  let last = 0, running = false, visible = true;
-  function frame(t) {
-    if (!running) return;
-    const k = Math.min(2.5, (t - last) / 16.7 || 1); last = t;
-    step(k); draw(); requestAnimationFrame(frame);
+  function arrive() {
+    intro.hidden = true; gSync(); entered = true; main.inert = false; document.documentElement.classList.remove('locked');
+    layout(); village.classList.add('arrive'); vSync();
   }
-  const sync = () => {
-    const want = !reduce && visible && !document.hidden;
-    if (want && !running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
-    else if (!want) running = false;
-  };
-  new ResizeObserver(resize).observe(stage);
-  new IntersectionObserver(es => { visible = es[0].isIntersecting; sync(); }).observe(stage);
-  document.addEventListener('visibilitychange', sync);
-  resize(); sync();
+  let going = false;
+  function enter(withShake = true) {
+    if (going) return; going = true;
+    if (reduce || !withShake) { arrive(); return; }
+    shake(20); tilt.classList.remove('wobble'); void tilt.offsetWidth; tilt.classList.add('wobble');
+    setTimeout(() => {
+      intro.classList.add('dive'); const swirl = setInterval(() => shake(7), 180);
+      flash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: 820, fill: 'forwards', easing: 'ease-in' });
+      setTimeout(() => { clearInterval(swirl); arrive(); flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, fill: 'forwards', easing: 'ease-out' }); }, 1400);
+    }, 900);
+  }
+  $('shake').addEventListener('click', () => enter());
+  $('skip').addEventListener('click', () => enter(false));
+  stage.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enter(); } });
+  let px = null, lean = 0, moved = 0;
+  stage.addEventListener('pointerdown', e => { if (going) return; px = e.clientX; moved = 0; });
+  addEventListener('pointermove', e => { if (px === null) return; const dx = (e.clientX - px) * 600 / stage.clientWidth; px = e.clientX; moved += Math.abs(dx);
+    if (moved > 8) stage.classList.add('is-dragging');
+    lean = Math.max(-9, Math.min(9, lean * .9 + dx * .12)); if (!reduce) tilt.style.transform = `rotate(${lean.toFixed(2)}deg)`;
+    const a = Math.min(Math.abs(dx), 40); if (a > 1.5) shake(a * .16, Math.sign(dx)); });
+  const gUp = () => { if (px === null) return; px = null; lean = 0; tilt.style.transform = ''; stage.classList.remove('is-dragging'); enter(); };
+  addEventListener('pointerup', gUp); addEventListener('pointercancel', gUp);
 
-  $('shake').addEventListener('click', () => {
-    shake(17);
-    if (!reduce) { tilt.classList.remove('wobble'); void tilt.offsetWidth; tilt.classList.add('wobble'); }
-  });
-  tilt.addEventListener('animationend', () => tilt.classList.remove('wobble'));
-
-  // drag side to side to shake
-  let px = null, startX = 0, lean = 0;
-  stage.addEventListener('pointerdown', e => { px = startX = e.clientX; dragged = false; });
-  addEventListener('pointermove', e => {
-    if (px === null) return;
-    const dx = (e.clientX - px) * 600 / stage.clientWidth; px = e.clientX;
-    if (Math.abs(e.clientX - startX) > 6 && !dragged) { dragged = true; stage.classList.add('is-dragging'); }
-    if (!dragged) return;
-    lean = Math.max(-8, Math.min(8, lean * .9 + dx * .12));
-    if (!reduce) tilt.style.transform = `rotate(${lean.toFixed(2)}deg)`;
-    const a = Math.min(Math.abs(dx), 40);
-    if (a > 1.5) shake(a * .16, Math.sign(dx));
-  });
-  const release = () => {
-    if (px === null) return; px = null; lean = 0; tilt.style.transform = ''; stage.classList.remove('is-dragging');
-    setTimeout(() => { dragged = false; }, 0);
-  };
-  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+  /* ---------- boot ---------- */
+  const start = indexOf(location.hash.slice(1));
+  if (start >= 0) { going = true; arrive(); select(start); }
+  else { document.documentElement.classList.add('locked'); main.inert = true; gResize(); gSync(); layout(); }
+  addEventListener('hashchange', () => { const i = indexOf(location.hash.slice(1)); if (i >= 0 && entered) select(i); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) buildTitle(); });
 })();
 </script>
 </body>
