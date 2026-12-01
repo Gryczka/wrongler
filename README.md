@@ -20,6 +20,8 @@ If you're looking for a reliable, production-ready deployment tool, use [Wrangle
 
 ## Installation
 
+Requires Node.js 22.12 or later (current Wrangler needs Node 22).
+
 ```bash
 # Install wrongler
 npm install -g @gryczka/wrongler
@@ -40,7 +42,9 @@ YOLO Mode watches your Worker files and automatically redeploys to Cloudflare's 
 ### Features
 
 - ✅ **Auto-deploy on save** - 50ms debounce for rapid changes
-- ✅ **Smart file watching** - Excludes build artifacts automatically
+- ✅ **Smart file watching** - Skips `node_modules`, `.git`, `.wrangler`, `dist` and `build`
+- ✅ **Any Wrangler config** - Reads `wrangler.json`, `wrangler.jsonc` (comments and all) or `wrangler.toml`, or whatever you point `--config` at
+- ✅ **Static assets too** - Your `assets.directory` (or Workers Sites bucket) is watched, unless it's one of the skipped folders above
 - ✅ **Condensed output** - Clean, minimal deployment info
 - ✅ **Error resilient** - Stays in watch mode even if deployment fails
 - ✅ **Graceful shutdown** - Clean exit on Ctrl+C
@@ -67,8 +71,10 @@ Shows full deployment output instead of condensed mode.
 
 ### With Environment
 ```bash
-wrongler deploy --yolo --env production
+wrongler deploy --yolo --env staging
 ```
+
+Deploys to the same Worker plain `wrangler deploy --env staging` would (`my-worker-staging` by default), not your production one.
 
 ### With Custom Entry Point
 ```bash
@@ -80,7 +86,7 @@ wrongler deploy src/worker.ts --yolo
 wrongler deploy --yolo --name my-worker
 ```
 
-All standard Wrangler deploy flags work with YOLO mode!
+All standard Wrangler deploy flags work with YOLO mode! Every redeploy is just your exact command again, minus `--yolo` and `--verbose`/`-v`, so `--config`, `--var`, `--keep-vars`, `--routes` and friends reach Wrangler untouched.
 
 ### Example Output
 
@@ -115,9 +121,15 @@ Wrongler is a drop-in replacement for Wrangler. All commands work exactly the sa
 wrongler dev
 wrongler deploy
 wrongler tail
-wrongler kv:key put
+wrongler kv key put
 # ... all other wrangler commands
 ```
+
+Wrongler stays out of the way while they run:
+
+- Its "you're using WRONG-ler" warning goes to stderr, so `wrongler deployments list --json | jq` gets clean JSON
+- Ctrl+C, `kill` and friends are passed on to Wrangler, so stopping `wrongler dev` really stops `wrangler dev` (and frees its port)
+- Wrongler exits with Wrangler's exit code (130 after Ctrl+C), so scripts and CI see failures
 
 ## Why "Wrongler"?
 
@@ -156,6 +168,11 @@ wrongler deploy
 ### Building
 ```bash
 npm run build
+```
+
+### Testing
+```bash
+npm test   # builds, then runs the node:test suite in test/
 ```
 
 ## License
