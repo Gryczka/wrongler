@@ -121,9 +121,15 @@ Wrongler is a drop-in replacement for Wrangler. All commands work exactly the sa
 wrongler dev
 wrongler deploy
 wrongler tail
-wrongler kv:key put
+wrongler kv key put
 # ... all other wrangler commands
 ```
+
+Wrongler stays out of the way while they run:
+
+- Its "you're using WRONG-ler" warning goes to stderr, so `wrongler deployments list --json | jq` gets clean JSON
+- Ctrl+C, `kill` and friends are passed on to Wrangler, so stopping `wrongler dev` really stops `wrangler dev` (and frees its port)
+- Wrongler exits with Wrangler's exit code (130 after Ctrl+C), so scripts and CI see failures
 
 ## Why "Wrongler"?
 

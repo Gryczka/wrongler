@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
-import { spawn } from "node:child_process";
 import { resolveWranglerBin } from "./wrangler-bin";
+import { exitCodeFor, runForwarded } from "./passthrough";
 import path from "node:path";
 import { existsSync } from "node:fs";
-import chalk from "chalk";
+import chalk, { chalkStderr } from "chalk";
 import { parseArgs, toWranglerDeployArgs } from "./args";
 import { loadConfig, resolveEnvConfig } from "./config";
 import { startYoloMode } from "./yolo/watch";
@@ -27,11 +27,12 @@ function checkWranglerInstalled(): boolean {
 
 // Main CLI logic
 async function main() {
-	// Display warning that this is NOT the official Wrangler
-	console.log(chalk.yellow.bold("\n⚠️  WARNING: You are using WRONG-ler, not Wrangler!"));
-	console.log(chalk.yellow("   This is an experimental wrapper for fun purposes only."));
-	console.log(chalk.yellow("   Looking for the official Cloudflare CLI tool?"));
-	console.log(chalk.cyan("   → https://www.npmjs.com/package/wrangler\n"));
+	// Display warning that this is NOT the official Wrangler. It goes to
+	// stderr so `wrongler ... --json | jq` still gets clean JSON on stdout.
+	console.error(chalkStderr.yellow.bold("\n⚠️  WARNING: You are using WRONG-ler, not Wrangler!"));
+	console.error(chalkStderr.yellow("   This is an experimental wrapper for fun purposes only."));
+	console.error(chalkStderr.yellow("   Looking for the official Cloudflare CLI tool?"));
+	console.error(chalkStderr.cyan("   → https://www.npmjs.com/package/wrangler\n"));
 
 	// Check if wrangler is installed
 	if (!checkWranglerInstalled()) {
@@ -52,7 +53,7 @@ async function main() {
 		await handleYoloMode(parsed);
 	} else {
 		// Pass through all other commands to wrangler
-		passThroughWrangler(args);
+		await passThroughWrangler(args);
 	}
 }
 
@@ -220,25 +221,19 @@ async function handleYoloMode(parsed: ReturnType<typeof parseArgs>) {
 	});
 }
 
-// Pass command through to wrangler
-function passThroughWrangler(args: string[]) {
-	// Find wrangler binary
-	const wranglerPath = resolveWranglerBin();
-
-	// Spawn wrangler process
-	const wrangler = spawn("node", [wranglerPath, ...args], {
-		stdio: "inherit",
-		shell: false,
-	});
-
-	wrangler.on("error", (error) => {
+// Pass command through to wrangler, and leave the way Wrangler leaves
+async function passThroughWrangler(args: string[]) {
+	let result: Awaited<ReturnType<typeof runForwarded>>;
+	try {
+		result = await runForwarded(resolveWranglerBin(), args);
+	} catch (error) {
 		console.error("Error spawning wrangler:", error);
 		process.exit(1);
-	});
+	}
 
-	wrangler.on("exit", (code) => {
-		process.exit(code || 0);
-	});
+	// Killed by a signal? Report it the way a shell expects (e.g. 130 for
+	// Ctrl+C), instead of the old "exit 0, everything's fine"
+	process.exit(exitCodeFor(result.code, result.signal));
 }
 
 // Run main
