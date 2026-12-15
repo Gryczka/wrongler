@@ -20,7 +20,7 @@ If you're looking for a reliable, production-ready deployment tool, use [Wrangle
 
 ## Installation
 
-Requires Node.js 22.12 or later (current Wrangler needs Node 22).
+Requires Node.js 22.19 or later (Wrangler 4.173+ refuses to start on anything older).
 
 ```bash
 # Install wrongler
