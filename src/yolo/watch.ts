@@ -1,5 +1,6 @@
 import path from "node:path";
 import * as readline from "node:readline";
+import type { ChildProcess } from "node:child_process";
 import type { FSWatcher } from "chokidar";
 import { watch } from "chokidar";
 import { logger } from "../logger";
@@ -42,16 +43,31 @@ export async function startYoloMode(
 	// Track if this is the first deployment
 	let isFirstDeploy = true;
 
+	// The `wrangler deploy` that's running right now, if any
+	let activeChild: ChildProcess | null = null;
+	let activeDeploy: Promise<void> | null = null;
+	let shuttingDown = false;
+	let stopSignal: NodeJS.Signals = "SIGINT";
+
 	/**
 	 * Performs a deployment
 	 */
-	const performDeploy = async (changedPath?: string) => {
+	const performDeploy = (changedPath?: string): Promise<void> => {
+		// Quitting? Don't start anything new
+		if (shuttingDown) {
+			return Promise.resolve();
+		}
 		// If already deploying, mark that we need another deploy after this one
 		if (isDeploying) {
 			pendingDeploy = true;
-			return;
+			return activeDeploy ?? Promise.resolve();
 		}
 
+		activeDeploy = runDeploy(changedPath);
+		return activeDeploy;
+	};
+
+	const runDeploy = async (changedPath?: string) => {
 		isDeploying = true;
 		pendingDeploy = false;
 
@@ -67,7 +83,11 @@ export async function startYoloMode(
 					: undefined
 			);
 
-			const result = await deploy(deployParams);
+			const result = await deploy(deployParams, {
+				onSpawn: (child) => {
+					activeChild = child;
+				},
+			});
 
 			const duration = Date.now() - startTime;
 
@@ -94,6 +114,12 @@ export async function startYoloMode(
 		} catch (error) {
 			const duration = Date.now() - startTime;
 
+			// We stopped it ourselves on the way out: not a failed deploy
+			if (shuttingDown) {
+				formatter.formatDeployCancelled(stopSignal);
+				return;
+			}
+
 			formatter.formatDeployError(
 				error instanceof Error ? error : new Error(String(error))
 			);
@@ -106,9 +132,11 @@ export async function startYoloMode(
 			// Don't exit - stay in watch mode
 		} finally {
 			isDeploying = false;
+			activeChild = null;
+			activeDeploy = null;
 
 			// If another change happened during deployment, trigger another deploy
-			if (pendingDeploy) {
+			if (pendingDeploy && !shuttingDown) {
 				void debouncedDeploy();
 			}
 		}
@@ -129,8 +157,9 @@ export async function startYoloMode(
 
 			process.stdin.on("keypress", (_str, key) => {
 				if (key.ctrl && key.name === "c") {
-					// Let the SIGINT handler take care of cleanup
-					process.kill(process.pid, "SIGINT");
+					// Raw mode swallows Ctrl+C, so it never reaches Wrangler as a
+					// signal: shutdown() passes it on
+					void shutdown("SIGINT");
 					return;
 				}
 
@@ -155,16 +184,61 @@ export async function startYoloMode(
 						break;
 
 					case "q":
-						process.kill(process.pid, "SIGINT");
+						void shutdown("SIGINT");
 						break;
 				}
 			});
 		}
 	};
 
+	/**
+	 * Graceful shutdown. A deploy that's still running gets the same signal
+	 * and we wait for it, instead of exiting and leaving `wrangler deploy`
+	 * running on its own. A second Ctrl+C stops waiting.
+	 */
+	const shutdown = async (signal: NodeJS.Signals) => {
+		if (shuttingDown) {
+			// Impatient? Fair. Pull the plug.
+			if (activeChild && activeChild.exitCode === null && activeChild.signalCode === null) {
+				activeChild.kill("SIGKILL");
+			}
+			process.exit(1);
+		}
+		shuttingDown = true;
+		stopSignal = signal;
+
+		if (watcher) {
+			await watcher.close();
+			watcher = null;
+		}
+
+		if (activeDeploy) {
+			if (activeChild && activeChild.exitCode === null && activeChild.signalCode === null) {
+				console.log(`\n🛑 Stopping the deploy in progress (press Ctrl+C again to force)...`);
+				activeChild.kill(signal);
+			}
+			await activeDeploy;
+		}
+
+		formatter.formatExitMessage(stats);
+		process.exit(0);
+	};
+
+	// Installed before the first deploy, so even that one isn't orphaned
+	for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+		process.on(signal, () => {
+			void shutdown(signal);
+		});
+	}
+
 	// Perform initial deployment
 	console.log("⚡ Running initial deployment...\n");
 	await performDeploy();
+
+	// Asked to quit during the initial deploy? shutdown() takes it from here
+	if (shuttingDown) {
+		await new Promise(() => {});
+	}
 
 	// Setup keyboard shortcuts AFTER initial deployment
 	// This prevents stdin conflicts with wrangler's interactive prompts
@@ -173,11 +247,8 @@ export async function startYoloMode(
 	// Set up file watcher
 	watcher = watch(watchPaths, {
 		ignored: [
-			"**/node_modules/**",
-			"**/.git/**",
-			"**/.wrangler/**",
-			"**/dist/**",
-			"**/build/**",
+			// chokidar v4 dropped glob support, so match directory names ourselves
+			createIgnoreMatcher(process.cwd()),
 			// Additional patterns to catch build artifacts
 			(filePath: string) => {
 				// Ignore any path containing .wrangler directory
@@ -240,28 +311,28 @@ export async function startYoloMode(
 		logger.error("File watcher error:", error);
 	});
 
-	// Handle graceful shutdown
-	const cleanup = async () => {
-		if (watcher) {
-			await watcher.close();
-			watcher = null;
-		}
-		formatter.formatExitMessage(stats);
-		process.exit(0);
-	};
-
-	process.on("SIGINT", () => {
-		void cleanup();
-	});
-
-	process.on("SIGTERM", () => {
-		void cleanup();
-	});
-
 	// Keep the process alive
 	await new Promise(() => {
 		// This promise never resolves - we stay in watch mode until interrupted
 	});
+}
+
+/** Dependency, VCS, build output and state directories YOLO mode never watches */
+const IGNORED_DIRS = new Set(["node_modules", ".git", ".wrangler", "dist", "build"]);
+
+/**
+ * Ignore rule for the watcher: skips anything inside one of IGNORED_DIRS.
+ * Only path segments below the project root are checked, so a project that
+ * itself lives under a folder named "build" or "dist" still gets watched.
+ */
+export function createIgnoreMatcher(projectRoot: string): (filePath: string) => boolean {
+	return (filePath: string) => {
+		const relative = path.relative(projectRoot, path.resolve(projectRoot, filePath));
+		if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+			return false;
+		}
+		return relative.split(/[\\/]/).some((segment) => IGNORED_DIRS.has(segment));
+	};
 }
 
 /**
