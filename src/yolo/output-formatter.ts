@@ -129,6 +129,13 @@ export class YoloOutputFormatter {
 		console.log(); // Empty line for readability
 	}
 
+	formatDeployCancelled(signal: NodeJS.Signals): void {
+		const timestamp = new Date().toLocaleTimeString();
+		console.log(
+			chalk.yellow(`[${timestamp}] ✋ Deployment #${this.deploymentCount} cancelled (${signal} passed on to Wrangler)`)
+		);
+	}
+
 	formatWatchInfo(watchPaths: string[]): void {
 		console.log(chalk.gray("Watching:"));
 		for (const path of watchPaths) {
@@ -138,7 +145,9 @@ export class YoloOutputFormatter {
 	}
 
 	formatExitMessage(stats?: DeploymentStats): void {
-		console.log(chalk.cyan(`\n👋 YOLO Mode stopped after ${this.deploymentCount} deployments`));
+		// Count finished deploys only, so a cancelled one isn't reported as done
+		const finished = stats ? stats.successful + stats.failed : this.deploymentCount;
+		console.log(chalk.cyan(`\n👋 YOLO Mode stopped after ${finished} deployment${finished === 1 ? "" : "s"}`));
 		if (stats && (stats.successful > 0 || stats.failed > 0)) {
 			this.formatStats(stats);
 		}

@@ -2,7 +2,7 @@
  * Deploy wrapper - invokes wrangler deploy command
  */
 
-import { spawn } from "node:child_process";
+import { spawn, type ChildProcess } from "node:child_process";
 import { resolveWranglerBin } from "../wrangler-bin";
 import type { DeploymentResult, Config, Entry, AssetsOptions, LegacyAssetPaths } from "../types";
 
@@ -135,10 +135,21 @@ export function buildDeployArgs(params: DeployParams): string[] {
 	return args;
 }
 
+export interface DeployHooks {
+	/**
+	 * Called with the `wrangler deploy` child as soon as it starts, so YOLO
+	 * mode can stop it on Ctrl+C instead of leaving it running on its own
+	 */
+	onSpawn?: (child: ChildProcess) => void;
+}
+
 /**
  * Deploys a worker using wrangler CLI
  */
-export default async function deploy(params: DeployParams): Promise<DeploymentResult> {
+export default async function deploy(
+	params: DeployParams,
+	hooks: DeployHooks = {}
+): Promise<DeploymentResult> {
 	return new Promise((resolve, reject) => {
 		// Find wrangler binary
 		let wranglerPath: string;
@@ -162,13 +173,15 @@ export default async function deploy(params: DeployParams): Promise<DeploymentRe
 			env.CLOUDFLARE_ACCOUNT_ID = params.accountId;
 		}
 
-		// Spawn wrangler process
-		const wrangler = spawn("node", [wranglerPath, ...args], {
+		// Spawn wrangler with the same Node that runs wrongler, not whatever
+		// `node` happens to be first on PATH
+		const wrangler = spawn(process.execPath, [wranglerPath, ...args], {
 			stdio,
 			shell: false,
 			cwd: params.projectRoot || process.cwd(),
 			env,
 		});
+		hooks.onSpawn?.(wrangler);
 
 		// Capture output for parsing (only when not in verbose mode)
 		let stdout = "";
@@ -188,7 +201,7 @@ export default async function deploy(params: DeployParams): Promise<DeploymentRe
 			reject(error);
 		});
 
-		wrangler.on("exit", (code) => {
+		wrangler.on("exit", (code, signal) => {
 			if (code === 0) {
 				// Parse output to extract deployment info
 				const combinedOutput = stdout + stderr;
@@ -200,14 +213,20 @@ export default async function deploy(params: DeployParams): Promise<DeploymentRe
 					workerName: params.name,
 				});
 			} else {
-				// Show error output in non-verbose mode
-				if (!params.verbose) {
+				// Show error output in non-verbose mode (unless we stopped it)
+				if (!params.verbose && !signal) {
 					const errorOutput = (stdout + stderr).trim();
 					if (errorOutput) {
 						console.error(errorOutput);
 					}
 				}
-				reject(new Error(`wrangler deploy failed with exit code ${code}`));
+				reject(
+					new Error(
+						signal
+							? `wrangler deploy was stopped (${signal})`
+							: `wrangler deploy failed with exit code ${code}`
+					)
+				);
 			}
 		});
 	});
