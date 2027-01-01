@@ -2,7 +2,7 @@
  * Config file parser for wrangler.json / wrangler.jsonc / wrangler.toml
  */
 
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import * as TOML from "toml";
 import { parse as parseJsonc, printParseErrorCode, type ParseError } from "jsonc-parser";
@@ -13,19 +13,35 @@ import type { Config } from "./types";
  */
 const CONFIG_FILE_NAMES = ["wrangler.json", "wrangler.jsonc", "wrangler.toml"];
 
+function isFile(filePath: string): boolean {
+	try {
+		return statSync(filePath).isFile();
+	} catch {
+		return false;
+	}
+}
+
 /**
- * Finds the Wrangler config file in the project
+ * Finds the Wrangler config file the way Wrangler does: each name in turn,
+ * walking up from the start directory to the filesystem root. So
+ * `wrongler deploy --yolo` works from `src/` (or any other subfolder), just
+ * like `wrangler deploy` does.
  */
 export function findConfigPath(startDir?: string): string | null {
-	const searchDir = startDir || process.cwd();
-	const possiblePaths = [
-		...CONFIG_FILE_NAMES.map((name) => path.join(searchDir, name)),
-		path.join(searchDir, ".wrangler", "config.toml"),
-	];
+	const searchDir = path.resolve(startDir || process.cwd());
 
-	for (const configPath of possiblePaths) {
-		if (existsSync(configPath)) {
-			return configPath;
+	for (const name of CONFIG_FILE_NAMES) {
+		let dir = searchDir;
+		while (true) {
+			const candidate = path.join(dir, name);
+			if (isFile(candidate)) {
+				return candidate;
+			}
+			const parent = path.dirname(dir);
+			if (parent === dir) {
+				break;
+			}
+			dir = parent;
 		}
 	}
 

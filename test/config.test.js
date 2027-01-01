@@ -62,3 +62,26 @@ test("reports broken JSONC with the file path", () => {
 test("returns null when there is no config", () => {
 	assert.equal(loadConfig(tempProject({})), null);
 });
+
+test("finds the config in a parent folder, like Wrangler", () => {
+	const dir = tempProject({ "wrangler.jsonc": '{ "name": "up-there" }' });
+	const nested = path.join(dir, "src", "routes");
+	fs.mkdirSync(nested, { recursive: true });
+	assert.equal(findConfigPath(nested), path.join(dir, "wrangler.jsonc"));
+	assert.equal(loadConfig(nested).name, "up-there");
+});
+
+test("walks up per file name, in Wrangler's order", () => {
+	// Wrangler looks for wrangler.json all the way up before wrangler.jsonc
+	const dir = tempProject({ "wrangler.json": '{ "name": "parent-json" }' });
+	const child = path.join(dir, "app");
+	fs.mkdirSync(child);
+	fs.writeFileSync(path.join(child, "wrangler.toml"), 'name = "child-toml"\n');
+	assert.equal(loadConfig(child).name, "parent-json");
+});
+
+test("a folder called wrangler.toml isn't a config file", () => {
+	const dir = tempProject({});
+	fs.mkdirSync(path.join(dir, "wrangler.toml"));
+	assert.equal(findConfigPath(dir) === path.join(dir, "wrangler.toml"), false);
+});
