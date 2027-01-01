@@ -53,12 +53,15 @@
   "devDependencies": {
     "@types/node": "^22.20.5",
     "typescript": "^5.0.0",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   },
   "engines": {
     "node": ">=22.19.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
