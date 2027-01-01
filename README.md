@@ -43,8 +43,8 @@ YOLO Mode watches your Worker files and automatically redeploys to Cloudflare's 
 
 - ✅ **Auto-deploy on save** - 50ms debounce for rapid changes
 - ✅ **Smart file watching** - Skips `node_modules`, `.git`, `.wrangler`, `dist` and `build`
-- ✅ **Any Wrangler config** - Reads `wrangler.json`, `wrangler.jsonc` (comments and all) or `wrangler.toml`, or whatever you point `--config` at
-- ✅ **Static assets too** - Your `assets.directory` (or Workers Sites bucket) is watched, unless it's one of the skipped folders above
+- ✅ **Any Wrangler config** - Reads `wrangler.json`, `wrangler.jsonc` (comments and all) or `wrangler.toml`, or whatever you point `--config` at. Like Wrangler, it looks in parent folders too, so YOLO from `src/` if you must
+- ✅ **Static assets too** - Your `assets.directory` (or Workers Sites bucket) is watched, even if it's called `dist` or `build`. Rebuild your SPA, watch it ship. Anything Wrangler writes itself (`--outdir`, `--outfile`) is skipped, so no infinite YOLO loops
 - ✅ **Condensed output** - Clean, minimal deployment info
 - ✅ **Error resilient** - Stays in watch mode even if deployment fails
 - ✅ **Graceful shutdown** - Clean exit on Ctrl+C

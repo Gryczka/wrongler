@@ -5,7 +5,7 @@ import { exitCodeFor, runForwarded } from "./passthrough";
 import path from "node:path";
 import { existsSync } from "node:fs";
 import chalk, { chalkStderr } from "chalk";
-import { parseArgs, toWranglerDeployArgs } from "./args";
+import { getFlagValues, parseArgs, toWranglerDeployArgs } from "./args";
 import { loadConfig, resolveEnvConfig } from "./config";
 import { startYoloMode } from "./yolo/watch";
 import type { DeployParams } from "./yolo/deploy";
@@ -67,7 +67,7 @@ async function handleYoloMode(parsed: ReturnType<typeof parseArgs>) {
 		if (parsed.config) {
 			console.error(`Error: Config file not found: ${parsed.config}`);
 		} else {
-			console.error("Error: Could not find a Wrangler config file in the current directory.");
+			console.error("Error: Could not find a Wrangler config file here or in any parent folder.");
 			console.error("");
 			console.error("YOLO mode requires wrangler.json, wrangler.jsonc or wrangler.toml.");
 		}
@@ -144,7 +144,10 @@ async function handleYoloMode(parsed: ReturnType<typeof parseArgs>) {
 				setCachedAccountId(accountId);
 
 				console.log("💾 Account ID cached for future deployments");
-				console.log(`   You can also add this to ${configFile}: account_id = "${accountId}"\n`);
+				const snippet = configFile.endsWith(".toml")
+					? `account_id = "${accountId}"`
+					: `"account_id": "${accountId}"`;
+				console.log(`   You can also add this to ${configFile}: ${snippet}\n`);
 			} catch (error) {
 				console.error("\n❌ Error:", error instanceof Error ? error.message : String(error));
 				console.error("");
@@ -218,6 +221,12 @@ async function handleYoloMode(parsed: ReturnType<typeof parseArgs>) {
 	await startYoloMode(deployParams, {
 		verbose: parsed.verbose || false,
 		debounceMs: 50,
+		// The config may live in a parent folder (Wrangler finds it there too)
+		projectRoot: configDir,
+		// Wrangler writes these on every deploy. Watching them = infinite YOLO.
+		ignoredPaths: getFlagValues(args, ["--outdir", "--outfile"]).map((p) =>
+			path.resolve(projectRoot, p)
+		),
 	});
 }
 

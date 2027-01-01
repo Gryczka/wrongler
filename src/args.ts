@@ -49,6 +49,27 @@ export function toWranglerDeployArgs(args: string[]): string[] {
 }
 
 /**
+ * Every value given for one of `names`, as `--flag value` or `--flag=value`.
+ * YOLO mode uses it to find what Wrangler writes on each deploy (--outdir,
+ * --outfile), so writing it doesn't trigger yet another deploy.
+ */
+export function getFlagValues(args: string[], names: string[]): string[] {
+	const values: string[] = [];
+	for (let i = 0; i < args.length; i++) {
+		const arg = args[i];
+		if (names.includes(arg) && i + 1 < args.length) {
+			values.push(args[++i]);
+			continue;
+		}
+		const eq = arg.indexOf("=");
+		if (eq > 0 && names.includes(arg.slice(0, eq))) {
+			values.push(arg.slice(eq + 1));
+		}
+	}
+	return values;
+}
+
+/**
  * Parses command line arguments
  */
 export function parseArgs(args: string[]): ParsedArgs {

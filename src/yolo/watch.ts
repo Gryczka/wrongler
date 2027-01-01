@@ -11,6 +11,10 @@ import { YoloOutputFormatter, type DeploymentStats } from "./output-formatter";
 interface WatchOptions {
 	verbose: boolean;
 	debounceMs?: number;
+	/** Where the project lives (the config file's folder). Defaults to cwd. */
+	projectRoot?: string;
+	/** Paths Wrangler writes on each deploy (--outdir/--outfile), never watched */
+	ignoredPaths?: string[];
 }
 
 /**
@@ -248,7 +252,10 @@ export async function startYoloMode(
 	watcher = watch(watchPaths, {
 		ignored: [
 			// chokidar v4 dropped glob support, so match directory names ourselves
-			createIgnoreMatcher(process.cwd()),
+			createIgnoreMatcher(options.projectRoot ?? process.cwd(), {
+				watchedDirs: getAssetDirs(deployParams),
+				ignoredPaths: options.ignoredPaths,
+			}),
 			// Additional patterns to catch build artifacts
 			(filePath: string) => {
 				// Ignore any path containing .wrangler directory
@@ -317,22 +324,81 @@ export async function startYoloMode(
 	});
 }
 
+/** Dependency, VCS and state directories YOLO mode never watches, anywhere */
+const ALWAYS_IGNORED_DIRS = new Set(["node_modules", ".git", ".wrangler"]);
+
 /** Dependency, VCS, build output and state directories YOLO mode never watches */
-const IGNORED_DIRS = new Set(["node_modules", ".git", ".wrangler", "dist", "build"]);
+const IGNORED_DIRS = new Set([...ALWAYS_IGNORED_DIRS, "dist", "build"]);
+
+export interface IgnoreMatcherOptions {
+	/**
+	 * Folders you asked for by name (assets.directory, a Workers Sites
+	 * bucket). Inside them only node_modules, .git and .wrangler are skipped,
+	 * so `assets.directory = "./dist"` actually gets watched.
+	 */
+	watchedDirs?: string[];
+	/** Files or folders Wrangler writes on every deploy (--outdir, --outfile) */
+	ignoredPaths?: string[];
+}
+
+function isInside(parent: string, child: string): string | null {
+	const relative = path.relative(parent, child);
+	if (relative.startsWith("..") || path.isAbsolute(relative)) {
+		return null;
+	}
+	return relative;
+}
+
+function hasSegment(relative: string, dirs: Set<string>): boolean {
+	return relative !== "" && relative.split(/[\\/]/).some((segment) => dirs.has(segment));
+}
 
 /**
  * Ignore rule for the watcher: skips anything inside one of IGNORED_DIRS.
  * Only path segments below the project root are checked, so a project that
  * itself lives under a folder named "build" or "dist" still gets watched.
  */
-export function createIgnoreMatcher(projectRoot: string): (filePath: string) => boolean {
+export function createIgnoreMatcher(
+	projectRoot: string,
+	options: IgnoreMatcherOptions = {}
+): (filePath: string) => boolean {
+	const watchedDirs = (options.watchedDirs ?? []).map((dir) => path.resolve(projectRoot, dir));
+	const ignoredPaths = (options.ignoredPaths ?? []).map((p) => path.resolve(projectRoot, p));
+
 	return (filePath: string) => {
-		const relative = path.relative(projectRoot, path.resolve(projectRoot, filePath));
-		if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) {
+		const absolute = path.resolve(projectRoot, filePath);
+
+		// Wrangler's own output: redeploying because we deployed is a loop
+		if (ignoredPaths.some((ignoredPath) => isInside(ignoredPath, absolute) !== null)) {
+			return true;
+		}
+
+		// Inside a folder you configured: it's watched, even if it's called dist
+		for (const dir of watchedDirs) {
+			const relative = isInside(dir, absolute);
+			if (relative !== null) {
+				return hasSegment(relative, ALWAYS_IGNORED_DIRS);
+			}
+		}
+
+		const relative = isInside(projectRoot, absolute);
+		if (relative === null) {
 			return false;
 		}
-		return relative.split(/[\\/]/).some((segment) => IGNORED_DIRS.has(segment));
+		return hasSegment(relative, IGNORED_DIRS);
 	};
+}
+
+/** The static asset folders from the config (already absolute paths) */
+function getAssetDirs(deployParams: DeployParams): string[] {
+	const dirs: string[] = [];
+	if (deployParams.assetsOptions?.directory) {
+		dirs.push(deployParams.assetsOptions.directory);
+	}
+	if (deployParams.legacyAssetPaths?.baseDirectory) {
+		dirs.push(deployParams.legacyAssetPaths.baseDirectory);
+	}
+	return dirs;
 }
 
 /**

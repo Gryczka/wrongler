@@ -21,3 +21,12 @@ test("parses deploy --yolo with entry point and flags", () => {
 test("plain deploy is not YOLO", () => {
 	assert.equal(parseArgs(["deploy"]).yolo, undefined);
 });
+
+test("getFlagValues finds --outdir and --outfile in both spellings", () => {
+	const { getFlagValues } = require("../dist/args");
+	assert.deepEqual(
+		getFlagValues(["deploy", "--outdir", "out", "--dry-run", "--outfile=bundle/w.js"], ["--outdir", "--outfile"]),
+		["out", "bundle/w.js"]
+	);
+	assert.deepEqual(getFlagValues(["deploy", "--outdir"], ["--outdir"]), []);
+});
